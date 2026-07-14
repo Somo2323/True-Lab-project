@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Village - Premium Mobile Prototype</title>
+    <!-- STREAMING_CHUNK: Loading external libraries and styles... -->
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun (Main Thai Font) & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ChartJS for Caregiver Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- STREAMING_CHUNK: Configuring Tailwind Theme and Custom styles... -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastel: {
+                            bg: '#FAF9F6',         /* Soft warm cream base */
+                            lavender: '#F3EFFF',   /* Soothing light lavender */
+                            lavenderDark: '#50449D',
+                            peach: '#FFF1E6',      /* Friendly soft peach */
+                            peachDark: '#C95318',
+                            mint: '#EBF7EE',       /* Relaxing mint green */
+                            mintDark: '#1E6B35',
+                            blue: '#ECF5FF',       /* Peaceful sky blue */
+                            blueDark: '#1A539B',
+                            coral: '#FFF0F2',      /* Rose alert pink */
+                            coralDark: '#D9214D',
+                            gold: '#FFFCEB',       /* Cheerful sunflower gold */
+                            goldDark: '#A67300',
+                            textDark: '#2D3142'    /* Soft dark slate for legibility */
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Sarabun', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Pulse animations for senior accessibility indicators */
+        @keyframes custom-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(80, 68, 157, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(80, 68, 157, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(80, 68, 157, 0); }
+        }
+        .pulse-accent {
+            animation: custom-pulse 2s infinite ease-in-out;
+        }
+        .app-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .app-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #E2E8F0;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#E2E8F0] to-[#CBD5E1] text-pastel-textDark font-sans min-h-screen flex items-center justify-center p-2 sm:p-6 overflow-x-hidden">
+
+    <!-- STREAMING_CHUNK: Structuring the main Tablet/Phone frame... -->
+    <!-- iPad/Tablet Outer Bezel Frame (Ensures the app is responsive and beautifully encased) -->
+    <div class="w-full max-w-[460px] h-screen sm:h-[900px] sm:rounded-[40px] bg-white shadow-2xl overflow-hidden flex flex-col relative border-0 sm:border-[10px] border-slate-900 shrink-0">
+        
+        <!-- Phone Camera Notch / Speaker Mockup -->
+        <div class="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-36 h-5 bg-slate-900 rounded-b-2xl z-50">
+            <div class="w-12 h-1 bg-slate-800 rounded-full mx-auto mt-1"></div>
+        </div>
+
+        <!-- System Signal & Time Top Header -->
+        <div class="bg-pastel-lavenderDark text-white px-5 pt-3 pb-2 sm:pt-6 flex items-center justify-between text-xs font-bold z-40 shrink-0">
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-signal text-emerald-300"></i>
+                <span class="tracking-wide">True 5G Super-Speed</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="system-time">11:30 น.</span>
+                <i class="fa-solid fa-battery-full text-emerald-300"></i>
+            </div>
+        </div>
+
+        <!-- STREAMING_CHUNK: Rendering the Top Action Bar with Font Resizer... -->
+        <!-- Senior-Optimized Accessible Navbar -->
+        <header class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shadow-sm z-30 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-pastel-lavenderDark rounded-2xl flex items-center justify-center text-white text-xl">
+                    <i class="fa-solid fa-house-chimney-heart"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold text-slate-800 leading-none">Memory Village</h1>
+                    <span class="text-[10px] text-pastel-lavenderDark font-extrabold uppercase tracking-widest">นวัตกรรมเพื่อผู้สูงอายุ</span>
+                </div>
+            </div>
+
+            <!-- Accessibility Controls (Font size and sound toggles) -->
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button onclick="changeTextSize('normal')" id="btn-size-normal" class="w-7 h-7 flex items-center justify-center text-xs font-bold rounded-lg bg-white shadow-sm text-pastel-lavenderDark">ก</button>
+                <button onclick="changeTextSize('large')" id="btn-size-large" class="w-7 h-7 flex items-center justify-center text-sm font-bold rounded-lg text-slate-600">ก+</button>
+                <button onclick="changeTextSize('xlarge')" id="btn-size-xlarge" class="w-7 h-7 flex items-center justify-center text-base font-bold rounded-lg text-slate-600">ก++</button>
+                <div class="w-px h-5 bg-slate-300 mx-0.5"></div>
+                <button onclick="toggleSound()" id="sound-toggle-btn" class="w-7 h-7 flex items-center justify-center text-xs rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Role Selector (Allows testing from Elderly Perspective or Caregiver Perspective) -->
+        <div class="bg-pastel-lavender/40 border-b border-slate-200 px-3 py-1.5 flex items-center justify-between shrink-0 text-xs">
+            <span class="font-bold text-pastel-lavenderDark"><i class="fa-solid fa-sliders"></i> สลับโหมดการนำเสนอ:</span>
+            <div class="flex bg-slate-200 p-0.5 rounded-xl">
+                <button onclick="switchRole('elderly')" id="role-elderly" class="px-3 py-1 rounded-lg font-bold transition-all bg-pastel-lavenderDark text-white shadow-sm">👵 คุณยายพูนทรัพย์</button>
+                <button onclick="switchRole('caregiver')" id="role-caregiver" class="px-3 py-1 rounded-lg font-bold transition-all text-slate-600">👨‍⚕️ ผู้ดูแล / ลูกหลาน</button>
+            </div>
+        </div>
+
+        <!-- STREAMING_CHUNK: Creating the Workspace Body... -->
+        <!-- Main Application Workspace Container -->
+        <main class="flex-grow bg-pastel-bg overflow-y-auto p-4 app-scrollbar flex flex-col gap-4 text-[15px] leading-relaxed relative" id="app-canvas-workspace">
+            <!-- Dynamic Content Injected Here by JS Router -->
+        </main>
+
+        <!-- Friendly Voice Assistant Chat bubble (Mali) -->
+        <div class="bg-pastel-lavender border-t border-purple-100 p-3 flex items-center gap-3 shrink-0" id="mali-voice-helper">
+            <div class="w-12 h-12 rounded-full bg-white border-2 border-pastel-lavenderDark flex items-center justify-center text-2xl shrink-0 shadow-sm relative">
+                👩‍⚕️
+                <span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-white animate-ping"></span>
+            </div>
+            <div class="flex-grow">
+                <p class="text-xs font-black text-pastel-lavenderDark">หนูมะลิ (ผู้ช่วยอัจฉริยะ):</p>
+                <p class="text-xs text-slate-700 font-medium leading-relaxed" id="mali-speech-bubble">กำลังโหลดคำแนะนำ...</p>
+            </div>
+        </div>
+
+        <!-- Bottom Tab Navigation Bar (Accessible Giant Buttons) -->
+        <nav class="bg-white border-t border-slate-200 py-2 px-1 flex items-center justify-around shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)] z-30" id="app-bottom-navbar">
+            <!-- Tabs injected dynamically -->
+        </nav>
+
+        <!-- Custom Modal Alerts & Emergency Dialog Drawer -->
+        <div id="alert-dialog-box" class="hidden fixed bottom-24 left-4 right-4 z-50 bg-slate-900/95 text-white p-4 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 transition-all duration-300 transform translate-y-0">
+            <div id="alert-icon" class="text-3xl text-emerald-400"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="flex-grow">
+                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider" id="alert-title-text">แจ้งเตือนระบบ</p>
+                <p class="text-xs font-semibold leading-normal text-slate-100" id="alert-body-text">บันทึกสำเร็จ</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- STREAMING_CHUNK: Initializing JavaScript Database and State... -->
+    <script>
+        // Highly interactive mock database for the Memory Village environment
+        const db = {
+            plants: {
+                jasmine: { id: 'jasmine', name: '🌸 มะลิหอมสงบจิต', growth: 40, color: 'bg-pastel-lavender border-purple-200', text: 'ช่วยลดความวิตกกังวลและเพิ่มสมาธิ', currentStage: '🌱 เริ่มแตกใบ', targetPoints: 100 },
+                butterfly: { id: 'butterfly', name: '💜 อัญชันฟื้นฟูสมอง', growth: 20, color: 'bg-pastel-blue border-blue-200', text: 'เพิ่มการไหลเวียนของสมองซีกซ้าย', currentStage: '🌱 ต้นอ่อน', targetPoints: 150 },
+                basil: { id: 'basil', name: '🌿 กะเพราป่าผ่อนคลาย', growth: 70, color: 'bg-pastel-mint border-emerald-200', text: 'ลดฮอร์โมนความตึงเครียดของยาย', currentStage: '🌿 แตกกิ่งก้าน', targetPoints: 80 }
+            },
+            quests: [
+                {
+                    id: 'q1',
+                    title: '🍲 สูตรแกงเขียวหวานโบราณ',
+                    desc: 'เคล็ดลับผัดกะทิและตำพริกแกงโบราณ',
+                    points: 100,
+                    category: 'ทำอาหารบำบัด',
+                    avatar: '🍲',
+                    helperText: 'คุณยายลองกดปุ่มพูด แล้วอธิบายสูตรแกงเขียนหวานโบราณให้หนูฟังหน่อยนะคะ',
+                    script: [
+                        "สูตรของยาย ต้องใช้หัวกะทิแท้คั้นมือนะหลาน...",
+                        "ผัดพริกแกงเผ็ดให้แตกมันส่งกลิ่นหอมฟุ้งก่อนใส่เนื้อสัตว์...",
+                        "มะเขือเปราะหั่นสี่ส่วน แช่น้ำเกลือไว้ไม่ให้ดำจ้า..."
+                    ]
+                },
+                {
+                    id: 'q2',
+                    title: '📻 ย้อนเพลงวันวาน ยุค 70s',
+                    desc: 'ร้องและทวนทำนองเพลงสุนทราภรณ์ที่โปรดปราน',
+                    points: 120,
+                    category: 'ดนตรีสุนทรียภาพ',
+                    avatar: '📻',
+                    helperText: 'คุณยายคนเก่ง ลองร้องเพลงวันวานที่ยายชอบที่สุดซักท่อนนะคะ ยายเก่งที่สุดเลยค่ะ',
+                    script: [
+                        "สุขกันเถอะเรา... เศร้าไปทำไม...",
+                        "อย่ามัวอาลัย... คิดร้อนใจไปเปล่า..."
+                    ]
+                },
+                {
+                    id: 'q3',
+                    title: '♟️ กลวิธีเดินหมากรุกไทย',
+                    desc: 'บอกวิธีการวางเบี้ยคู่และแผนเดินม้า',
+                    points: 150,
+                    category: 'คิดเชื่อมโยง',
+                    avatar: '♟️',
+                    helperText: 'ช่วยแนะวิธีเดินม้าและตั้งรับให้เด็กรุ่นใหม่ที่อยากดวลสมองหมากรุกไทยค่ะ',
+                    script: [
+                        "เดินหมากรุกไทย ต้องขยับเบี้ยหน้าขุนขึ้นไปก่อน...",
+                        "คอยระวังโคนฝ่ายตรงข้ามจะเข้ามากดดันจุดอ่อนเรานะหลาน"
+                    ]
+                },
+                {
+                    id: 'q4',
+                    title: '🧶 เคล็ดลับเย็บปักถักร้อย',
+                    desc: 'สอนวิธีการจับเข็มและการถักลายดอกพิกุล',
+                    points: 130,
+                    category: 'กล้ามเนื้อมัดเล็ก',
+                    avatar: '🧶',
+                    helperText: 'การทำงานฝีมือช่วยกระตุ้นประสาทสัมผัสปลายนิ้วคุณยายได้ดีเลิศค่ะ เล่าขั้นตอนปักผ้าสักนิดนะคะ',
+                    script: [
+                        "เริ่มร้อยด้ายใส่เข็มทอง เลือกลายปักดอกพิกุลที่อ่อนช้อย...",
+                        "ดึงด้ายให้ตึงพอดี ไม่ให้ผ้าสไบเฉียงย่นนะลูก"
+                    ]
+                },
+                {
+                    id: 'q5',
+                    title: '📖 เล่านิทานสุภาษิตคุณตาคุณยาย',
+                    desc: 'เล่าตำนานกวางทองแสนประเสริฐเพื่อสะสมมรดกเสียง',
+                    points: 110,
+                    category: 'จินตนาการสร้างสรรค์',
+                    avatar: '📖',
+                    helperText: 'คุณยายลองเล่านิทานที่คุณยายจำได้แม่นที่สุดส่งต่อไปยังหลานวัยประถมศึกษานะคะ',
+                    script: [
+                        "กาลครั้งหนึ่งนานมาแล้ว มีกวางทองตัวหนึ่งชอบเดินเล่นใต้แสงจันทร์...",
+                        "มันคอยช่วยเหลือสัตว์ป่าตัวเล็กๆ ด้วยความเมตตาเสมอ..."
+                    ]
+                }
+            ],
+            students: [
+                { id: 'st1', name: 'น้องเป๊ก (อายุ 21)', faculty: 'ครูประถมศึกษา มศว', interest: 'ฝึกทักษะการสอนสะกดภาษาไทยโบราณ', avatar: '🙋‍♂️', matchRate: '98%' },
+                { id: 'st2', name: 'น้องพิมพ์ (อายุ 20)', faculty: 'ดนตรีวิทยา มหิดล', interest: 'วิจัยเพลงแผ่นเสียงทศวรรษที่ 2510', avatar: '🙋‍♀️', matchRate: '94%' },
+                { id: 'st3', name: 'น้องจูน (อายุ 22)', faculty: 'ศิลปกรรมศาสตร์ ศิลปากร', interest: 'อยากสืบทอดลายเย็บสไบดั้งเดิม', avatar: '👩‍🎨', matchRate: '91%' }
+            ],
+            capsules: [
+                { id: 'c1', title: 'ต้มเค็มกะทิสายบัวแม่พูน', date: 'วันนี้', text: 'วิธีเลือกสายบัวแม่น้ำไม่ให้เละ ต้มกับปลาทูสดหอมกลิ่นหอมแดง', playing: false },
+                { id: 'c2', title: 'เมื่อครูสาวพูนทรัพย์ไปสอนวิทยากร ปี 2519', date: '3 วันก่อน', text: 'เล่าถึงภาพถ่ายวันสวมเครื่องแบบข้าราชการเป็นวันแรกท่ามกลางเพื่อนพ้องล้นหลาม', playing: false }
+            ],
+            caregiverStats: {
+                weeks: ['สัปดาห์ 1', 'สัปดาห์ 2', 'สัปดาห์ 3', 'สัปดาห์ 4', 'สัปดาห์ 5', 'สัปดาห์ 6'],
+                cognitiveData: [82, 85, 84, 88, 86, 91],
+                speechFluency: [75, 78, 80, 83, 81, 85]
+            }
+        };
+
+        // STREAMING_CHUNK: Setting state machines... -->
+        // Global Application State Management
+        const state = {
+            role: 'elderly',       // 'elderly' or 'caregiver'
+            tab: 'garden',         // elderly tabs: 'garden', 'quests', 'match', 'capsule', 'market' | caregiver: 'report', 'telemetry'
+            textSize: 'normal',
+            soundEnabled: true,
+            isRecording: false,
+            activeQuest: null,
+            recordingSeconds: 0,
+            simulatedSpeechIndex: 0,
+            activeCall: null,
+            anomalyMode: false,
+            
+            // Interactive 8-Card Game States
+            memoryCards: [],
+            flippedIndexes: [],
+            matchedPairs: 0,
+            gameMoves: 0,
+
+            // Color therapy canvas pixels (6x6)
+            coloringGrid: Array(36).fill('#FFF'),
+            currentColor: '#50449D', // Default Purple
+
+            // Teacher Classroom setup
+            myClassTitle: '',
+            myClassPrice: '100',
+            myClassEnrolled: 0,
+            hasSetupClass: false
+        };
+
+        // Audio Context Synthesizer (Ensuring custom audio effects with no external URL limits)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSfx(freq, type = 'sine', duration = 0.2) {
+            if (!state.soundEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                console.log("Audio awaiting gesture approval...");
+            }
+        }
+
+        // STREAMING_CHUNK: Building UI Alert custom functions... -->
+        // Toast Alerts for Senior notification
+        function sendToast(msg, alertType = 'success', title = 'รายงานผล') {
+            const box = document.getElementById('alert-dialog-box');
+            const titleEl = document.getElementById('alert-title-text');
+            const bodyEl = document.getElementById('alert-body-text');
+            const iconEl = document.getElementById('alert-icon');
+
+            titleEl.innerText = title;
+            bodyEl.innerText = msg;
+
+            if (alertType === 'success') {
+                iconEl.className = "text-3xl text-emerald-400";
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                playSfx(587.33, 'sine', 0.25); // D5
+            } else if (alertType === 'danger') {
+                iconEl.className = "text-3xl text-rose-500 animate-pulse";
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+                playSfx(349.23, 'triangle', 0.4); // F4
+            } else {
+                iconEl.className = "text-3xl text-sky-400";
+                iconEl.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+                playSfx(440, 'sine', 0.1);
+            }
+
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Font Adjusting Interface for elder eyes
+        function changeTextSize(size) {
+            state.textSize = size;
+            ['normal', 'large', 'xlarge'].forEach(s => {
+                const btn = document.getElementById(`btn-size-${s}`);
+                if (btn) {
+                    if (s === size) {
+                        btn.className = "w-7 h-7 flex items-center justify-center text-xs font-black rounded-lg bg-pastel-lavenderDark text-white shadow-md";
+                    } else {
+                        btn.className = "w-7 h-7 flex items-center justify-center text-xs font-bold rounded-lg text-slate-600 hover:bg-slate-200";
+                    }
+                }
+            });
+
+            const canvas = document.getElementById('app-canvas-workspace');
+            if (canvas) {
+                if (size === 'normal') {
+                    canvas.className = "flex-grow bg-pastel-bg overflow-y-auto p-4 app-scrollbar flex flex-col gap-4 text-sm leading-relaxed relative";
+                } else if (size === 'large') {
+                    canvas.className = "flex-grow bg-pastel-bg overflow-y-auto p-4 app-scrollbar flex flex-col gap-4 text-lg leading-relaxed relative";
+                } else if (size === 'xlarge') {
+                    canvas.className = "flex-grow bg-pastel-bg overflow-y-auto p-4 app-scrollbar flex flex-col gap-4 text-xl leading-relaxed relative";
+                }
+            }
+            playSfx(523.25, 'sine', 0.08); // C5
+        }
+
+        // Toggle Sound Mute State
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (state.soundEnabled) {
+                btn.className = "w-7 h-7 flex items-center justify-center text-xs rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100";
+                btn.innerHTML = `<i class="fa-solid fa-volume-high"></i>`;
+                playSfx(659.25, 'sine', 0.15); // E5
+            } else {
+                btn.className = "w-7 h-7 flex items-center justify-center text-xs rounded-lg text-slate-400 bg-slate-100 hover:bg-slate-200";
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i>`;
+            }
+        }
+
+        // Switch Role (Elderly vs Caregiver)
+        function switchRole(role) {
+            state.role = role;
+            playSfx(role === 'elderly' ? 659.25 : 523.25, 'sine', 0.15);
+
+            const btnE = document.getElementById('role-elderly');
+            const btnC = document.getElementById('role-caregiver');
+            const helper = document.getElementById('mali-voice-helper');
+
+            if (role === 'elderly') {
+                btnE.className = "px-3 py-1 rounded-lg font-bold bg-pastel-lavenderDark text-white shadow-sm";
+                btnC.className = "px-3 py-1 rounded-lg font-bold text-slate-600 hover:text-slate-900";
+                state.tab = 'garden';
+                helper.classList.remove('hidden');
+                updateMaliBubble("ยินดีต้อนรับกลับบ้านสวนจ้า ยายอยากรดน้ำต้นไม้หรือเล่นกิจกรรมลับสมองดีเอ่ย?");
+            } else {
+                btnC.className = "px-3 py-1 rounded-lg font-bold bg-pastel-lavenderDark text-white shadow-sm";
+                btnE.className = "px-3 py-1 rounded-lg font-bold text-slate-600 hover:text-slate-900";
+                state.tab = 'report';
+                helper.classList.add('hidden'); // Caregiver does not need the cute AI voice
+            }
+
+            renderNavbar();
+            renderWorkspace();
+        }
+
+        // Dynamic Assistant text voice bubble
+        function updateMaliBubble(text) {
+            const bubble = document.getElementById('mali-speech-bubble');
+            if (bubble) bubble.innerText = text;
+        }
+
+        // STREAMING_CHUNK: Compiling Dynamic Navbar tabs... -->
+        // Compile Bottom Navigation Bar dynamically
+        function renderNavbar() {
+            const nav = document.getElementById('app-bottom-navbar');
+            if (!nav) return;
+            nav.innerHTML = '';
+
+            let tabs = [];
+            if (state.role === 'elderly') {
+                tabs = [
+                    { id: 'garden', label: '🏡 สวนมะลิ', icon: 'fa-tree-city', color: 'text-pastel-mintDark' },
+                    { id: 'quests', label: '🎙️ เล่าขาน', icon: 'fa-microphone-lines', color: 'text-pastel-lavenderDark' },
+                    { id: 'match', label: '📞 สานใย', icon: 'fa-phone-volume', color: 'text-pastel-peachDark' },
+                    { id: 'capsule', label: '📻 ตู้วิทยุ', icon: 'fa-box-archive', color: 'text-pastel-goldDark' },
+                    { id: 'market', label: '🎓 ตลาดวิชา', icon: 'fa-graduation-cap', color: 'text-pastel-blueDark' }
+                ];
+            } else {
+                tabs = [
+                    { id: 'report', label: '📊 กราฟสมอง', icon: 'fa-chart-pie', color: 'text-pastel-lavenderDark' },
+                    { id: 'telemetry', label: '💓 ตรวจวัดภัย', icon: 'fa-heart-pulse', color: 'text-pastel-coralDark' }
+                ];
+            }
+
+            tabs.forEach(t => {
+                const button = document.createElement('button');
+                button.onclick = () => {
+                    state.tab = t.id;
+                    playSfx(440, 'sine', 0.1);
+                    renderNavbar();
+                    renderWorkspace();
+                };
+
+                const isActive = state.tab === t.id;
+                button.className = `flex flex-col items-center justify-center gap-0.5 flex-grow py-1 rounded-2xl transition-all ${
+                    isActive ? 'bg-pastel-lavender text-pastel-lavenderDark' : 'text-slate-500 hover:text-slate-800'
+                }`;
+
+                button.innerHTML = `
+                    <div class="w-10 h-10 rounded-full ${isActive ? 'bg-white shadow' : 'bg-slate-50/80'} flex items-center justify-center text-sm md:text-base">
+                        <i class="fa-solid ${t.icon} ${isActive ? t.color : 'text-slate-400'}"></i>
+                    </div>
+                    <span class="text-[9px] font-black tracking-tight mt-0.5">${t.label}</span>
+                `;
+                nav.appendChild(button);
+            });
+        }
+
+        // STREAMING_CHUNK: Routing Workspaces based on current tabs... -->
+        // Render content inside phone framework
+        function renderWorkspace() {
+            const container = document.getElementById('app-canvas-workspace');
+            if (!container) return;
+            container.innerHTML = '';
+
+            // Stop any recording timers
+            if (state.isRecording && state.tab !== 'quests') {
+                clearInterval(state.recordingTimer);
+                state.isRecording = false;
+            }
+
+            switch (state.tab) {
+                case 'garden': renderGardenView(container); break;
+                case 'quests': renderQuestsView(container); break;
+                case 'match': renderMatchView(container); break;
+                case 'capsule': renderCapsuleView(container); break;
+                case 'market': renderMarketView(container); break;
+                case 'report': renderReportView(container); break;
+                case 'telemetry': renderTelemetryView(container); break;
+            }
+        }
+
+        // STREAMING_CHUNK: Building Garden view (3 Plants)... -->
+        // VIEW: Garden view (Highly interactive - 3 Plants can grow!)
+        function renderGardenView(container) {
+            updateMaliBubble("ลานเพาะปลูกสมุนไพรความดีความทรงจำ ยายจ๋า ยายเลือกรดน้ำสมุนไพรเพื่อรับคะแนนความสุขกันได้เลยน้า");
+
+            let html = `
+                <div class="bg-gradient-to-br from-pastel-mint to-white p-4 rounded-3xl border border-emerald-100 shadow-sm text-center shrink-0">
+                    <span class="text-[10px] font-extrabold bg-pastel-mintDark text-white px-2.5 py-0.5 rounded-full uppercase"><i class="fa-solid fa-seedling"></i> สวนบำบัดของยาย</span>
+                    <h2 class="text-base font-black text-pastel-mintDark mt-1">สวนเพาะสมุนไพรอัจฉริยะ</h2>
+                    <p class="text-[11px] text-slate-500 leading-normal">การขยับมือรดน้ำและดูลูกไม้เติบโตช่วยกระตุ้นการรับรู้ทางสมอง</p>
+                </div>
+
+                <div class="space-y-3 shrink-0" id="plants-container-list">
+                    <!-- Rendered plants -->
+                </div>
+            `;
+
+            container.innerHTML = html;
+            const pList = document.getElementById('plants-container-list');
+
+            Object.values(db.plants).forEach(p => {
+                const div = document.createElement('div');
+                div.className = `${p.color} p-4 rounded-3xl border shadow-sm flex flex-col gap-3 transition-all duration-300`;
+
+                let emoji = "🌱";
+                if (p.growth >= 100) emoji = "🌸";
+                else if (p.growth > 60) emoji = "🌿";
+                else if (p.growth > 30) emoji = "🌱";
+
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-black text-xs md:text-sm text-slate-800">${p.name}</h4>
+                        <span class="text-[10px] bg-white font-black px-2 py-0.5 rounded-full text-slate-600" id="growth-label-${p.id}">เติบโต ${p.growth}% (${p.currentStage})</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-inner relative shrink-0" id="plant-avatar-${p.id}">
+                            ${emoji}
+                            ${p.growth >= 100 ? '<span class="absolute -top-1 -right-1 text-sm">✨</span>' : ''}
+                        </div>
+                        <div class="flex-grow space-y-1">
+                            <p class="text-[11px] font-medium text-slate-600">${p.text}</p>
+                            <!-- Progress Bar -->
+                            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                                <div id="progress-bar-${p.id}" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: ${p.growth}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="waterPlant('${p.id}')" class="flex-grow py-2 bg-white hover:bg-emerald-50 text-pastel-mintDark border border-emerald-300 font-extrabold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-1">
+                            💧 รดน้ำ <i class="fa-solid fa-droplet text-blue-400"></i>
+                        </button>
+                    </div>
+                `;
+                pList.appendChild(div);
+            });
+        }
+
+        function waterPlant(id) {
+            const p = db.plants[id];
+            if (!p) return;
+
+            if (p.growth >= 100) {
+                sendToast(`ต้น ${p.name} เติบโตสมบูรณ์และได้รับ 100 TruePoints แล้วจ้า!`, 'success', 'สวนพฤกษาบานแล้ว');
+                return;
+            }
+
+            // Play nice upward melody on water
+            playSfx(523.25, 'sine', 0.1);
+            setTimeout(() => playSfx(659.25, 'sine', 0.1), 80);
+            setTimeout(() => playSfx(783.99, 'sine', 0.15), 160);
+
+            p.growth += 20;
+            if (p.growth > 100) p.growth = 100;
+
+            if (p.growth >= 100) {
+                p.currentStage = '🌸 บานสะพรั่ง';
+            } else if (p.growth > 60) {
+                p.currentStage = '🌿 แตกกิ่งก้านใบ';
+            } else {
+                p.currentStage = '🌱 เริ่มเติบโต';
+            }
+
+            // Sync with UI elements
+            const pBar = document.getElementById(`progress-bar-${id}`);
+            const pLbl = document.getElementById(`growth-label-${id}`);
+            const pAvt = document.getElementById(`plant-avatar-${id}`);
+
+            if (pBar) pBar.style.width = `${p.growth}%`;
+            if (pLbl) pLbl.innerText = `เติบโต ${p.growth}% (${p.currentStage})`;
+            
+            if (pAvt) {
+                let emo = "🌱";
+                if (p.growth >= 100) emo = "🌸";
+                else if (p.growth > 60) emo = "🌿";
+                pAvt.innerHTML = `${emo} ${p.growth >= 100 ? '<span class="absolute -top-1 -right-1 text-sm">✨</span>' : ''}`;
+            }
+
+            if (p.growth >= 100) {
+                updateMaliBubble(`ยอดเยี่ยมเหลือเกินค่ะคุณยาย! ต้น ${p.name} เบ่งบานสะพรั่งแล้ว ได้รับเหรียญรางวัลพิเศษค่ะ!`);
+            }
+        }
+
+        // STREAMING_CHUNK: Building Memory Game with 8 Cards... -->
+        // VIEW: Quests tab - Now containing Memory Game (8-Card) AND Quests Lists
+        function renderQuestsView(container) {
+            updateMaliBubble("ยายคนเก่ง ลองฝึกสมองด้วยเกมจับคู่ผลไม้ หรือเล่าเรื่องในอดีตให้หลานๆ ฟังผ่านระบบบันทึกเสียงนะจ๊ะ");
+
+            container.innerHTML = `
+                <!-- Memory Mini Game Section -->
+                <div class="bg-pastel-gold p-4 rounded-3xl border border-amber-200 shadow-sm space-y-3 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-pastel-goldDark uppercase tracking-wider"><i class="fa-solid fa-puzzle-piece"></i> เกมความจำผลไม้ (8 ใบ)</span>
+                        <span class="text-[10px] bg-white text-slate-600 px-2.5 py-0.5 rounded-full font-bold" id="game-moves-counter">เคลื่อนไหว: 0 ครั้ง</span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2 py-1" id="8-card-grid">
+                        <!-- Placed dynamically -->
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] text-pastel-goldDark font-bold">
+                        <span>จับคู่ผลไม้โบราณบำรุงประสาทสัมพันธ์</span>
+                        <button onclick="start8CardGame()" class="px-3 py-1 bg-white hover:bg-amber-100 rounded-lg border border-amber-300 transition-all shadow-sm">เริ่มเกมใหม่</button>
+                    </div>
+                </div>
+
+                <!-- Sandbox Zone for Audio Quests -->
+                <div id="recording-quest-sandbox" class="hidden"></div>
+
+                <!-- Quest selection layout -->
+                <div class="space-y-2 shrink-0" id="elderly-quests-card-list">
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pl-1"><i class="fa-solid fa-microphone-lines"></i> ภารกิจเล่าขานความหวัง</h3>
+                    <div class="space-y-2.5" id="quests-render-zone"></div>
+                </div>
+            `;
+
+            start8CardGame();
+
+            const zone = document.getElementById('quests-render-zone');
+            db.quests.forEach(q => {
+                const btn = document.createElement('button');
+                btn.onclick = () => openAudioSandbox(q.id);
+                btn.className = "w-full text-left bg-white p-4 rounded-3xl border border-slate-100 shadow-sm hover:border-pastel-lavenderDark transition-all flex items-center justify-between gap-3";
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-pastel-lavender rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                            ${q.avatar}
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold text-slate-800 text-sm leading-tight">${q.title}</h4>
+                            <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${q.desc}</p>
+                            <div class="flex items-center gap-1.5 mt-1.5">
+                                <span class="text-[9px] font-black text-pastel-lavenderDark bg-pastel-lavender px-2 py-0.5 rounded-full"><i class="fa-solid fa-star"></i> ได้ ${q.points} แต้ม</span>
+                                <span class="text-[9px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">${q.category}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shrink-0">
+                        <i class="fa-solid fa-angle-right"></i>
+                    </div>
+                `;
+                zone.appendChild(btn);
+            });
+        }
+
+        // 8-Card Game Logic
+        const gameEmojis = ['🥥', '🥥', '🥭', '🥭', '🍌', '🍌', '🍉', '🍉'];
+        function start8CardGame() {
+            state.gameMoves = 0;
+            state.matchedPairs = 0;
+            state.flippedIndexes = [];
+            
+            // Shuffle
+            const shuffled = [...gameEmojis].sort(() => Math.random() - 0.5);
+            state.memoryCards = shuffled.map((emo, index) => ({
+                id: index,
+                emoji: emo,
+                flipped: false,
+                matched: false
+            }));
+
+            const counter = document.getElementById('game-moves-counter');
+            if (counter) counter.innerText = `เคลื่อนไหว: 0 ครั้ง`;
+
+            render8CardGrid();
+        }
+
+        function render8CardGrid() {
+            const grid = document.getElementById('8-card-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            state.memoryCards.forEach((c, index) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => select8Card(index);
+
+                if (c.flipped || c.matched) {
+                    btn.className = "h-14 bg-white rounded-2xl border-2 border-pastel-goldDark flex items-center justify-center text-2xl shadow-inner transition-all transform scale-105";
+                    btn.innerText = c.emoji;
+                } else {
+                    btn.className = "h-14 bg-pastel-gold rounded-2xl border-2 border-amber-300 flex items-center justify-center text-xl font-black text-pastel-goldDark hover:bg-amber-100 transition-all shadow-sm";
+                    btn.innerText = "❓";
+                }
+                grid.appendChild(btn);
+            });
+        }
+
+        function select8Card(index) {
+            if (state.flippedIndexes.length >= 2) return;
+            const card = state.memoryCards[index];
+            if (card.flipped || card.matched) return;
+
+            playSfx(440, 'sine', 0.1);
+            card.flipped = true;
+            state.flippedIndexes.push(index);
+            render8CardGrid();
+
+            if (state.flippedIndexes.length === 2) {
+                state.gameMoves++;
+                const counter = document.getElementById('game-moves-counter');
+                if (counter) counter.innerText = `เคลื่อนไหว: ${state.gameMoves} ครั้ง`;
+
+                const [firstIdx, secondIdx] = state.flippedIndexes;
+                const card1 = state.memoryCards[firstIdx];
+                const card2 = state.memoryCards[secondIdx];
+
+                if (card1.emoji === card2.emoji) {
+                    // Match!
+                    setTimeout(() => {
+                        card1.matched = true;
+                        card2.matched = true;
+                        state.flippedIndexes = [];
+                        state.matchedPairs++;
+                        playSfx(587.33, 'sine', 0.25); // Success chime
+                        render8CardGrid();
+
+                        if (state.matchedPairs === 4) {
+                            sendToast(`ความจำวิเศษสุดยอด! สำเร็จภารกิจจับคู่ผลไม้ใน ${state.gameMoves} ครั้ง`, 'success', 'ชนะหมากปริศนา');
+                            updateMaliBubble("คุณยายพูนทรัพย์สุดยอดมากค่ะ! สมองและความคิดของคุณยายแจ่มใสและว่องไวเหมือนเดิมเลยนะจ๊ะ");
+                        }
+                    }, 500);
+                } else {
+                    // Fail match
+                    setTimeout(() => {
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        state.flippedIndexes = [];
+                        playSfx(220, 'triangle', 0.3); // Error chime
+                        render8CardGrid();
+                    }, 1000);
+                }
+            }
+        }
+
+        // STREAMING_CHUNK: Setting up audio sandbox recorder... -->
+        // Open Audio sandbox recorder screen
+        function openAudioSandbox(questId) {
+            const q = db.quests.find(x => x.id === questId);
+            if (!q) return;
+
+            state.activeQuest = q;
+            state.isRecording = false;
+            state.recordingSeconds = 0;
+            state.simulatedSpeechIndex = 0;
+
+            updateMaliBubble(q.helperText);
+
+            const cardList = document.getElementById('elderly-quests-card-list');
+            const sandbox = document.getElementById('recording-quest-sandbox');
+
+            if (cardList) cardList.classList.add('hidden');
+            if (sandbox) {
+                sandbox.classList.remove('hidden');
+                sandbox.className = "bg-slate-900 text-white p-4 rounded-[32px] border-4 border-slate-800 shadow-2xl flex flex-col gap-4 text-center justify-between min-h-[460px] relative";
+                sandbox.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <span class="text-[10px] text-emerald-400 font-extrabold tracking-widest"><i class="fa-solid fa-microphone"></i> TRUE AI SPEECH</span>
+                        <button onclick="quitQuestSandbox()" class="bg-slate-800 hover:bg-slate-700 text-[10px] px-3 py-1 rounded-full text-slate-300 font-black"><i class="fa-solid fa-circle-xmark"></i> ออก</button>
+                    </div>
+
+                    <div class="space-y-1">
+                        <span class="text-xs ${q.id === 'q1' ? 'text-pastel-peachDark' : 'text-pastel-lavenderDark'} font-black block">${q.category}</span>
+                        <h4 class="text-base font-black text-white">${q.title}</h4>
+                        <p class="text-[11px] text-slate-300 leading-normal">${q.helperText}</p>
+                    </div>
+
+                    <!-- Sound Waves Visual Animation -->
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3 shadow-inner">
+                        <div class="flex items-center justify-center gap-1 h-10 opacity-30 transition-all duration-300" id="sandbox-mic-waves">
+                            <span class="w-1 bg-purple-500 rounded-full h-4 animate-bounce" style="animation-delay: 0.1s"></span>
+                            <span class="w-1 bg-purple-400 rounded-full h-8 animate-bounce" style="animation-delay: 0.3s"></span>
+                            <span class="w-1 bg-emerald-400 rounded-full h-6 animate-bounce" style="animation-delay: 0.5s"></span>
+                            <span class="w-1 bg-emerald-500 rounded-full h-9 animate-bounce" style="animation-delay: 0.2s"></span>
+                            <span class="w-1 bg-rose-400 rounded-full h-4 animate-bounce" style="animation-delay: 0.4s"></span>
+                        </div>
+
+                        <!-- Scrolled text transcribing -->
+                        <div id="sandbox-scrolled-box" class="bg-black/90 rounded-xl p-3 min-h-[110px] max-h-[130px] overflow-y-auto app-scrollbar text-xs text-left text-emerald-400 font-mono space-y-1">
+                            <span class="text-slate-500 italic">กดปุ่มสีแดงด้านล่าง แล้วเล่าเรื่องคุณยายได้ทันทีค่ะ...</span>
+                        </div>
+                    </div>
+
+                    <!-- Action control buttons -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="text-lg font-mono font-bold text-emerald-400" id="sandbox-timer">00:00</div>
+                        <button onclick="toggleSandboxRecording()" id="sandbox-action-btn" class="w-16 h-16 rounded-full bg-pastel-coralDark text-white flex items-center justify-center text-2xl shadow-lg transition-all border-4 border-slate-900 pulse-accent">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <p id="sandbox-action-tip" class="text-[10px] text-slate-400 font-bold">แตะสีแดงเพื่อเปิดไมค์วิเคราะห์เสียง</p>
+                    </div>
+                `;
+            }
+        }
+
+        function quitQuestSandbox() {
+            playSfx(220, 'sine', 0.15);
+            if (state.isRecording) {
+                clearInterval(state.recordingTimer);
+                state.isRecording = false;
+            }
+            renderWorkspace();
+        }
+
+        function toggleSandboxRecording() {
+            const btn = document.getElementById('sandbox-action-btn');
+            const timer = document.getElementById('sandbox-timer');
+            const waves = document.getElementById('sandbox-mic-waves');
+            const box = document.getElementById('sandbox-scrolled-box');
+            const tip = document.getElementById('sandbox-action-tip');
+
+            if (!state.isRecording) {
+                // START RECORDING
+                state.isRecording = true;
+                playSfx(523.25, 'sine', 0.2); // Start beep
+
+                btn.className = "w-16 h-16 rounded-full bg-slate-700 text-white flex items-center justify-center text-2xl shadow-lg transition-all border-4 border-emerald-400 animate-pulse";
+                btn.innerHTML = `<i class="fa-solid fa-circle-stop text-rose-500"></i>`;
+                waves.classList.remove('opacity-30');
+                waves.classList.add('opacity-100');
+                box.innerHTML = '';
+                tip.innerText = "กำลังรับฟังบันทึกความจำ... แตกปุ่มสีเทาเมื่อเล่าจบ";
+
+                updateMaliBubble("หนูมะลิตั้งใจฟังและทำการวิเคราะห์จังหวะคำศัพท์อยู่นะคะ ยายค่อยๆ พูดได้ตามสบายใจเลยจ้า");
+
+                state.recordingTimer = setInterval(() => {
+                    state.recordingSeconds++;
+                    const m = String(Math.floor(state.recordingSeconds / 60)).padStart(2, '0');
+                    const s = String(state.recordingSeconds % 60).padStart(2, '0');
+                    timer.innerText = `${m}:${s}`;
+
+                    // Auto transcribing text
+                    if (state.recordingSeconds % 2 === 0 && state.simulatedSpeechIndex < state.activeQuest.script.length) {
+                        const word = state.activeQuest.script[state.simulatedSpeechIndex];
+                        box.innerHTML += `<div class="bg-emerald-950/40 p-2 border border-emerald-900/20 rounded animate-pulse text-[11px]"><i class="fa-solid fa-quote-left text-[8px] text-emerald-500"></i> ${word}</div>`;
+                        state.simulatedSpeechIndex++;
+                        box.scrollTop = box.scrollHeight;
+                        playSfx(880, 'sine', 0.04); // Keystroke feedback sound
+                    }
+
+                    if (state.simulatedSpeechIndex >= state.activeQuest.script.length) {
+                        tip.innerText = "ยายเล่าจบแล้วค่ะ กดปุ่มสีเทาเพื่อนำเข้าวิทยุโบราณ";
+                    }
+                }, 1000);
+            } else {
+                // STOP AND STORE TO CAPSULE
+                state.isRecording = false;
+                clearInterval(state.recordingTimer);
+                playSfx(659.25, 'sine', 0.25); // Success bell
+
+                sendToast(`เก็บบันทึก "${state.activeQuest.title}" เข้าตู้เซฟความจำ (Legacy Capsule) เรียบร้อย`, 'success', 'เชื่อมต่อข้อมูลสำเร็จ');
+
+                // Dynamic add to capsule list!
+                const newCap = {
+                    id: 'cap' + Date.now(),
+                    title: state.activeQuest.title,
+                    date: 'เพิ่งเก็บบันทึกวันนี้',
+                    text: state.activeQuest.script.join(' '),
+                    playing: false
+                };
+                db.capsules.unshift(newCap);
+
+                setTimeout(() => {
+                    renderWorkspace();
+                }, 2000);
+            }
+        }
+
+        // STREAMING_CHUNK: Building Intergenerational Matching... -->
+        // VIEW: Match tab (Intergen video call simulation)
+        function renderMatchView(container) {
+            updateMaliBubble("นี่คือเหล่าน้องๆ นิสิตที่พร้อมพูดคุยและสืบทอดภูมิปัญญาความจำจากคุณยายค่ะ กดโทรคุยได้เลย");
+
+            if (state.activeCall) {
+                renderVideoCallSimulator(container);
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-pastel-peach to-white p-4 rounded-3xl border border-orange-100 shadow-sm text-center space-y-1.5 shrink-0">
+                    <span class="text-[10px] font-bold bg-pastel-peachDark text-white px-2.5 py-0.5 rounded-full uppercase"><i class="fa-solid fa-graduation-cap"></i> AI Matching & Call</span>
+                    <h2 class="text-base font-black text-pastel-peachDark mt-1">วิดีโอคอลส่งต่อความทรงจำ</h2>
+                    <p class="text-[11px] text-slate-500">โทรสานความห่วงใยกับคนรุ่นใหม่ผ่านความเร็วสูงพิเศษทรู 5G</p>
+                </div>
+
+                <div class="space-y-3 shrink-0">
+                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest pl-1">นักเรียนที่ตรงกับทักษะคุณยาย:</h4>
+                    <div id="students-match-deck" class="space-y-3"></div>
+                </div>
+            `;
+
+            const deck = document.getElementById('students-match-deck');
+            db.students.forEach(st => {
+                const div = document.createElement('div');
+                div.className = "bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-3";
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-pastel-peach flex items-center justify-center text-2xl border border-orange-200 shrink-0 shadow-inner">${st.avatar}</div>
+                        <div class="flex-grow">
+                            <h4 class="font-black text-slate-800 text-xs md:text-sm leading-tight">${st.name}</h4>
+                            <p class="text-[10px] text-slate-400 font-bold">${st.faculty}</p>
+                            <p class="text-[11px] text-pastel-mintDark font-bold mt-1">💡 สนใจเรื่อง: ${st.interest}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] bg-emerald-50 text-emerald-600 px-2.5 py-0.5 rounded-full font-black">จับคู่ ${st.matchRate}</span>
+                        </div>
+                    </div>
+
+                    <button onclick="startVisualCall('${st.name}')" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs rounded-2xl shadow flex items-center justify-center gap-2 pulse-accent transition-all">
+                        <i class="fa-solid fa-video text-sm"></i> กดเพื่อเชื่อมโยงโทรคุยเลยจ้า
+                    </button>
+                `;
+                deck.appendChild(div);
+            });
+        }
+
+        function startVisualCall(name) {
+            playSfx(523.25, 'sine', 0.2);
+            state.activeCall = name;
+            renderWorkspace();
+        }
+
+        function renderVideoCallSimulator(container) {
+            updateMaliBubble(`คุณยายกำลังวิดีโอคอลคุยกับ ${state.activeCall} ผ่านเครือข่ายความปลอดภัยทรู 5G นั่งคุยได้ตามสบายเลยนะคะ`);
+
+            container.innerHTML = `
+                <div class="bg-slate-950 rounded-[32px] p-4 text-white flex flex-col justify-between min-h-[460px] relative border-4 border-slate-800 shadow-2xl overflow-hidden">
+                    
+                    <!-- Call Connected Background overlay effect -->
+                    <div class="absolute inset-0 bg-slate-900 opacity-60 flex items-center justify-center z-0">
+                        <div class="text-center space-y-2.5 animate-pulse">
+                            <i class="fa-solid fa-wifi text-4xl text-emerald-400"></i>
+                            <p class="text-[10px] text-slate-400">เทคโนโลยี True Low-Latency Stream...</p>
+                        </div>
+                    </div>
+
+                    <!-- Top call telemetry bar -->
+                    <div class="relative z-10 bg-slate-900/90 border border-slate-800 p-2.5 rounded-2xl flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                            <span class="text-[10px] font-black uppercase tracking-wider text-slate-300">5G Live HD คอนทราสต์เสถียร</span>
+                        </div>
+                        <span class="text-[9px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">ระบบ AI เฝ้าระวังสีหน้า</span>
+                    </div>
+
+                    <!-- Main Student Avatar bubble inside Call screen -->
+                    <div class="relative z-10 flex-grow flex items-center justify-center py-4">
+                        <div class="bg-slate-900/95 border border-slate-800 p-4 rounded-3xl text-center max-w-[240px] space-y-2 shadow-2xl">
+                            <span class="text-5xl block animate-bounce">👦</span>
+                            <h4 class="font-black text-xs text-white">${state.activeCall}</h4>
+                            <p class="text-[11px] text-slate-300 italic leading-snug">"สวัสดีครับคุณยาย ผมตื่นเต้นมากเลยที่จะได้ฟังเคล็ดลับวันนี้ มีสมาธิตามยายสุดๆ เลยครับ!"</p>
+                        </div>
+
+                        <!-- Picture in picture thumbnail for grandmother -->
+                        <div class="absolute bottom-2 right-2 w-16 h-20 bg-slate-800 rounded-xl border border-slate-700 flex flex-col items-center justify-center p-1 shadow-2xl">
+                            <span class="text-2xl block">👵</span>
+                            <span class="text-[8px] text-slate-300 font-bold mt-1">คุณยาย</span>
+                            <span class="text-[8px] bg-emerald-500 text-white px-1.5 rounded-full font-bold mt-0.5">ปกติ 99%</span>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Controls -->
+                    <div class="relative z-10 bg-slate-900/90 border border-slate-800 p-3 rounded-2xl space-y-2">
+                        <p class="text-[9px] text-slate-400 text-center"><i class="fa-solid fa-user-shield text-emerald-400"></i> AI เฝ้าระวังอัตราพูดติดอ่างและหลงลืมประโยคแบบอ่อนโยน</p>
+                        <button onclick="hangupCall()" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-black text-xs rounded-xl shadow-lg flex items-center justify-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-phone-slash"></i> วางสายสายใยสีแดงตรงนี้จ้า
+                        </button>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        function hangupCall() {
+            playSfx(220, 'sine', 0.2);
+            state.activeCall = null;
+            sendToast("สิ้นสุดการสนทนาสุขภาพ อัปเดตข้อมูลความสมดุลสมองเรียบร้อยจ้า", "success", "วางสายแล้ว");
+            renderWorkspace();
+        }
+
+        // STREAMING_CHUNK: Rendering Legacy Capsule Tape Radio... -->
+        // VIEW: Capsule tab (Vintage cassette player interface)
+        function renderCapsuleView(container) {
+            updateMaliBubble("กล่องตู้เซฟวิทยุความทรงจำ ยายเปิดตลับเทปย้อนฟังเสียงหัวเราะของตนเองและสูตรเด็ดที่เคยพูดไว้ได้ทุกเมื่อนะคะ");
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-pastel-gold to-white p-4 rounded-3xl border border-amber-200 shadow-sm text-center space-y-1.5 shrink-0">
+                    <span class="text-[10px] font-bold bg-pastel-goldDark text-white px-2.5 py-0.5 rounded-full uppercase"><i class="fa-solid fa-radio"></i> Legacy Capsule</span>
+                    <h2 class="text-base font-black text-pastel-goldDark mt-1">ตู้เซฟเก็บคลื่นมรดกความคิด</h2>
+                    <p class="text-[11px] text-slate-500">บันทึกภูมิปัญญาส่วนตัวเพื่อส่งต่อให้ลูกหลานไม่สูญหายตราบนานเท่านาน</p>
+                </div>
+
+                <div class="space-y-3 shrink-0" id="capsule-list-zone"></div>
+            `;
+
+            const zone = document.getElementById('capsule-list-zone');
+            if (db.capsules.length === 0) {
+                zone.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">ยังไม่มีเสียงบันทึกความจำในตู้นี้จ้า</div>`;
+                return;
+            }
+
+            db.capsules.forEach(cap => {
+                const div = document.createElement('div');
+                div.className = `bg-white p-4 rounded-3xl border ${cap.playing ? 'border-amber-400 bg-amber-50/20' : 'border-slate-100'} shadow-sm flex flex-col gap-2.5 transition-all duration-300`;
+                div.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[10px]">
+                            <span class="font-extrabold text-pastel-goldDark bg-pastel-gold px-2.5 py-0.5 rounded-full">${cap.date}</span>
+                            <span class="text-slate-400 font-bold"><i class="fa-solid fa-clock"></i> เสียงบันทึกสมบูรณ์</span>
+                        </div>
+                        <h4 class="font-black text-slate-800 text-xs md:text-sm">${cap.title}</h4>
+                        <p class="text-xs text-slate-500 leading-normal italic">"${cap.text}"</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <button id="tape-btn-${cap.id}" onclick="playTapeControls('${cap.id}')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black rounded-xl border border-slate-200 shadow-inner flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-circle-play text-pastel-goldDark"></i> เล่นตลับเทปโบราณ
+                        </button>
+
+                        <button onclick="sendHeartCapsule('${cap.id}')" class="w-8 h-8 rounded-full bg-rose-50 text-rose-500 hover:bg-rose-100 flex items-center justify-center text-xs transition-all shadow-sm border border-rose-100">
+                            <i class="fa-solid fa-heart animate-pulse"></i>
+                        </button>
+                    </div>
+                `;
+                zone.appendChild(div);
+            });
+        }
+
+        function playTapeControls(id) {
+            const cap = db.capsules.find(x => x.id === id);
+            if (!cap) return;
+
+            const btn = document.getElementById(`tape-btn-${id}`);
+            if (!btn) return;
+
+            if (btn.innerHTML.includes('เล่นตลับเทป')) {
+                // Play vintage sound scale
+                playSfx(392, 'sine', 0.2); // G4
+                setTimeout(() => playSfx(523.25, 'sine', 0.2), 150); // C5
+                setTimeout(() => playSfx(659.25, 'sine', 0.35), 300); // E5
+
+                btn.className = "px-3.5 py-1.5 bg-pastel-gold text-pastel-goldDark text-xs font-black rounded-xl border border-amber-300 shadow flex items-center gap-1.5 transition-all animate-pulse";
+                btn.innerHTML = `<i class="fa-solid fa-volume-high animate-bounce"></i> กำลังส่งสุ้มเสียง...`;
+
+                setTimeout(() => {
+                    btn.className = "px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black rounded-xl border border-slate-200 shadow-inner flex items-center gap-1.5 transition-all";
+                    btn.innerHTML = `<i class="fa-solid fa-circle-play text-pastel-goldDark"></i> เล่นตลับเทปโบราณ`;
+                }, 4000);
+            }
+        }
+
+        function sendHeartCapsule(id) {
+            playSfx(523.25, 'sine', 0.15);
+            sendToast("ส่งความรัก ❤️ ไปยังกล่องความทรงจำนี้สำเร็จแล้ว ลูกหลานจะได้เห็นกำลังใจนี้ค่ะ!", "success", "ส่งหัวใจกตัญญู");
+        }
+
+        // STREAMING_CHUNK: Building Color Therapy canvas... -->
+        // VIEW: Market tab - Now featuring the Pixel Coloring Therapy Game AND Custom Workshop builder
+        function renderMarketView(container) {
+            updateMaliBubble("ระบายสีพิกเซลบำบัดกล้ามเนื้อมือ สร้่างผลงานน่ารักๆ หรือกดเปิดตลาดห้องเรียนสอนอาชีพของคุณตาคุณยายได้เลยนะคะ");
+
+            container.innerHTML = `
+                <!-- Activity 1: Color Therapy Grid -->
+                <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm space-y-3 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-pastel-blueDark uppercase tracking-wider"><i class="fa-solid fa-palette"></i> ระบายสีบำบัดสมองซีกขวา</span>
+                        <span class="text-[10px] text-slate-500 font-bold">ฝึกสายตาและความนิ่งของนิ้ว</span>
+                    </div>
+
+                    <!-- Pastel color selector -->
+                    <div class="flex justify-center gap-2.5 py-1">
+                        <button onclick="selectColor('#50449D', 'c-lav')" id="pal-c-lav" class="w-7 h-7 rounded-full bg-pastel-lavenderDark border-2 border-white ring-2 ring-pastel-lavenderDark"></button>
+                        <button onclick="selectColor('#C95318', 'c-pech')" id="pal-c-pech" class="w-7 h-7 rounded-full bg-pastel-peachDark border-2 border-white"></button>
+                        <button onclick="selectColor('#1E6B35', 'c-mint')" id="pal-c-mint" class="w-7 h-7 rounded-full bg-pastel-mintDark border-2 border-white"></button>
+                        <button onclick="selectColor('#D9214D', 'c-coral')" id="pal-c-coral" class="w-7 h-7 rounded-full bg-pastel-coralDark border-2 border-white"></button>
+                        <button onclick="selectColor('#A67300', 'c-gold')" id="pal-c-gold" class="w-7 h-7 rounded-full bg-pastel-goldDark border-2 border-white"></button>
+                        <button onclick="clearColorTherapy()" class="w-7 h-7 rounded-xl bg-slate-100 border border-slate-300 text-xs flex items-center justify-center text-slate-600 hover:bg-slate-200" title="เริ่มใหม่"><i class="fa-solid fa-rotate-left"></i></button>
+                    </div>
+
+                    <!-- 6x6 pixel grid -->
+                    <div class="grid grid-cols-6 gap-1 w-[180px] h-[180px] mx-auto bg-slate-100 p-1 rounded-xl" id="color-therapy-canvas">
+                        <!-- Pixels will load here -->
+                    </div>
+                </div>
+
+                <!-- Activity 2: Mentor Workshop builder -->
+                <div class="bg-pastel-blue p-4 rounded-3xl border border-blue-100 shadow-sm space-y-3 shrink-0">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-pastel-blueDark uppercase tracking-wider"><i class="fa-solid fa-store"></i> ตลาดวิชาคุณตาคุณยาย</span>
+                        <span class="text-[9px] bg-white text-pastel-blueDark px-2 py-0.5 rounded-full font-black">คืนคุณค่าการเป็นผู้ให้</span>
+                    </div>
+
+                    <div id="classroom-setup-zone" class="space-y-3">
+                        <!-- Classroom view -->
+                    </div>
+                </div>
+            `;
+
+            renderColorTherapyCanvas();
+            renderClassroomSetup();
+        }
+
+        // Color Therapy logical controls
+        function renderColorTherapyCanvas() {
+            const canvas = document.getElementById('color-therapy-canvas');
+            if (!canvas) return;
+            canvas.innerHTML = '';
+
+            state.coloringGrid.forEach((color, idx) => {
+                const cell = document.createElement('button');
+                cell.className = "w-full h-full rounded transition-all shadow-inner border border-slate-200/50";
+                cell.style.backgroundColor = color;
+                cell.onclick = () => {
+                    playSfx(698.46, 'sine', 0.05); // high tick sound
+                    state.coloringGrid[idx] = state.currentColor;
+                    renderColorTherapyCanvas();
+                };
+                canvas.appendChild(cell);
+            });
+        }
+
+        function selectColor(colorHex, palId) {
+            state.currentColor = colorHex;
+            playSfx(523.25, 'sine', 0.08);
+
+            // Highlight chosen color circle
+            const palettes = ['c-lav', 'c-pech', 'c-mint', 'c-coral', 'c-gold'];
+            palettes.forEach(p => {
+                const btn = document.getElementById(`pal-${p}`);
+                if (btn) {
+                    if (p === palId) {
+                        btn.className = btn.className.replace('border-2 border-white', 'border-2 border-white ring-2 ring-slate-800');
+                    } else {
+                        btn.className = btn.className.split(' ring-2 ')[0]; // remove rings
+                    }
+                }
+            });
+        }
+
+        function clearColorTherapy() {
+            playSfx(220, 'sine', 0.1);
+            state.coloringGrid = Array(36).fill('#FFF');
+            renderColorTherapyCanvas();
+        }
+
+        // Mentor Workshop logical controls
+        function renderClassroomSetup() {
+            const zone = document.getElementById('classroom-setup-zone');
+            if (!zone) return;
+
+            if (!state.hasSetupClass) {
+                zone.innerHTML = `
+                    <p class="text-[11px] text-slate-600 leading-normal">คุณยายพูนทรัพย์สามารถแบ่งปันทักษะที่มีประโยชน์ในใจ เช่น การทำขนมกล้วยบวชชี หรือสอนสวดมนต์เพื่อตั้งเป็นคลาสเรียน ให้หลานๆ เข้ามาศึกษาและสะสมรายได้ร่วมกันค่ะ</p>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-slate-500 uppercase">ชื่อวิชาที่ยายอยากสอน:</label>
+                        <input type="text" id="class-title-input" placeholder="เช่น สูตรกล้วยน้ำว้าบวชชีดั้งเดิม" class="w-full px-3 py-2 text-xs rounded-xl border border-blue-200 outline-none focus:border-pastel-blueDark">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black text-slate-500 uppercase">ค่าวิชาเข้าเรียน (TruePoints):</label>
+                        <select id="class-price-select" class="w-full px-3 py-2 text-xs rounded-xl border border-blue-200 outline-none bg-white">
+                            <option value="50">50 คะแนนสะสม</option>
+                            <option value="100" selected>100 คะแนนสะสม</option>
+                            <option value="150">150 คะแนนสะสม</option>
+                        </select>
+                    </div>
+                    <button onclick="createMentorClass()" class="w-full py-2.5 bg-pastel-blueDark text-white font-black text-xs rounded-xl hover:bg-indigo-800 transition-all shadow">
+                        💡 กดเปิดหลักสูตรวิชาของคุณยาย
+                    </button>
+                `;
+            } else {
+                zone.innerHTML = `
+                    <div class="bg-white p-3.5 rounded-2xl border border-blue-100 space-y-2 text-center shadow-inner">
+                        <span class="text-[9px] bg-pastel-blue text-pastel-blueDark px-2 py-0.5 rounded-full font-black">วิชาเปิดสอนสำเร็จ</span>
+                        <h4 class="font-black text-slate-800 text-xs md:text-sm" id="class-setup-title">${state.myClassTitle}</h4>
+                        <div class="flex justify-around text-xs font-bold text-slate-600">
+                            <span>💰 ค่าเล่าเรียน: ${state.myClassPrice} แต้ม</span>
+                            <span class="text-emerald-600"><i class="fa-solid fa-users"></i> นักเรียน: ${state.myClassEnrolled} คน</span>
+                        </div>
+                    </div>
+
+                    <button onclick="simEnrollStudent()" class="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition-all shadow flex items-center justify-center gap-1">
+                        🙋‍♂️ จำลองหลานๆ เข้ามาเรียนเพิ่ม
+                    </button>
+                    <button onclick="cancelMentorClass()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-500 font-extrabold text-xs rounded-xl transition-all">
+                        ปิดคลาสนี้
+                    </button>
+                `;
+            }
+        }
+
+        function createMentorClass() {
+            const input = document.getElementById('class-title-input');
+            const select = document.getElementById('class-price-select');
+
+            if (!input || !input.value.trim()) {
+                sendToast("กรุณาระบุชื่อวิชาที่คุณยายรักเพื่อสอนความรู้โบราณค่ะ", "danger", "เกิดข้อผิดพลาด");
+                return;
+            }
+
+            playSfx(587.33, 'sine', 0.25);
+            state.myClassTitle = input.value;
+            state.myClassPrice = select.value;
+            state.myClassEnrolled = 1; // Start with 1 simulated enrollment
+            state.hasSetupClass = true;
+
+            sendToast(`เปิดคลาสเรียน "${state.myClassTitle}" ยอดเยี่ยมมาก คืนคุณค่าให้ผู้สูงอายุกลับมามีความหมาย!`, "success", "จัดตั้งชั้นเรียนสำเร็จ");
+            updateMaliBubble(`ว้าว! ยายเปิดชั้นเรียน "${state.myClassTitle}" สำเร็จแล้วค่ะ มีหลานหนึ่งคนติดต่อเข้ามาทันทีเลยนะคะ!`);
+
+            renderWorkspace();
+        }
+
+        function simEnrollStudent() {
+            playSfx(523.25, 'sine', 0.15);
+            state.myClassEnrolled++;
+            sendToast(`มีน้องอาสาสมัครลงทะเบียนเข้าร่วมคลาสคุณยายเพิ่มขึ้นอีกหนึ่งคนแล้วจ้า`, "success", "มีนักเรียนเข้าคลาส");
+            renderWorkspace();
+        }
+
+        function cancelMentorClass() {
+            playSfx(220, 'triangle', 0.2);
+            state.hasSetupClass = false;
+            renderWorkspace();
+        }
+
+        // STREAMING_CHUNK: Setting up Caregiver visual graph reports... -->
+        // VIEW: Caregiver report dashboard (ChartJS with toggleable anomalies)
+        function renderReportView(container) {
+            container.innerHTML = `
+                <!-- Proactive risk danger card if active -->
+                <div id="proactive-crisis-warning-panel" class="hidden"></div>
+
+                <!-- Fast Summary metrics -->
+                <div class="grid grid-cols-2 gap-3 shrink-0">
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                        <span class="text-[9px] font-black text-slate-400 uppercase tracking-wider block">พุทธิปัญญาภาพรวม</span>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <h3 id="caregiver-score-label" class="text-lg font-black text-pastel-lavenderDark">91%</h3>
+                            <span id="caregiver-score-trend" class="text-[9px] text-emerald-500 font-bold"><i class="fa-solid fa-arrow-trend-up"></i> เสถียรสูง</span>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between">
+                        <span class="text-[9px] font-black text-slate-400 uppercase tracking-wider block">การตอบสนองความถี่คำ</span>
+                        <div class="flex items-baseline justify-between mt-1">
+                            <h3 id="caregiver-speech-label" class="text-lg font-black text-slate-700">ปกติ</h3>
+                            <span class="text-[9px] text-slate-400 font-bold">85 คำ/นาที</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deep Cognitive Graph analysis -->
+                <div class="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm space-y-3 shrink-0">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-xs">รายงานเสถียรภาพสมอง (Cognitive Health)</h3>
+                            <p class="text-[9px] text-slate-400">ประมวลผลจากการวิเคราะห์น้ำเสียงผ่านระบบคอลทรู 5G</p>
+                        </div>
+
+                        <!-- Toggle Simulated Brain Anomaly for the judges Pitch presentation -->
+                        <button onclick="toggleCognitiveAnomaly()" class="bg-pastel-lavender hover:bg-slate-200 text-pastel-lavenderDark px-2.5 py-1 rounded-xl text-[9px] font-black border border-slate-200 transition-all flex items-center gap-1 shadow-sm">
+                            <i class="fa-solid fa-shield-virus animate-pulse text-rose-500"></i> จำลองภาวะสมองถดถอย
+                        </button>
+                    </div>
+
+                    <div class="relative h-[160px] w-full">
+                        <canvas id="livePastelCognitiveChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Medical Advisory based on AI Telemetry -->
+                <div class="bg-pastel-mint p-3.5 rounded-2xl border border-emerald-100 text-[11px] text-pastel-mintDark leading-relaxed space-y-1">
+                    <h4 class="font-black flex items-center gap-1"><i class="fa-solid fa-user-doctor"></i> คำแนะนำนักกิจกรรมบำบัด:</h4>
+                    <p>การจัดคลาสเรียน "ตลาดวิชาคุณยาย" และเล่นเกมการ์ดความถี่สูงช่วยกระตุ้นการตัดสินใจและการใช้สายตาให้ทำงานสัมพันธ์กันอย่างยอดเยี่ยม แนะนำให้ทำกิจกรรมอย่างต่อเนื่องเพื่อรักษาสถิตินี้ค่ะ</p>
+                </div>
+            `;
+
+            setTimeout(() => {
+                initializeCognitiveChart();
+                drawWarningBanner();
+            }, 60);
+        }
+
+        function initializeCognitiveChart() {
+            const canvasCtx = document.getElementById('livePastelCognitiveChart');
+            if (!canvasCtx) return;
+            const ctx = canvasCtx.getContext('2d');
+
+            // Alter dataset depending on anomaly simulation mode
+            const cognitiveData = state.anomalyMode 
+                ? [82, 85, 84, 52, 41, 32] // Steep cognitive drops
+                : db.caregiverStats.cognitiveData;
+
+            const fluencyData = state.anomalyMode 
+                ? [75, 78, 80, 50, 39, 27] // Speech speed slowing
+                : db.caregiverStats.speechFluency;
+
+            if (window.liveChartInstance) {
+                window.liveChartInstance.destroy();
+            }
+
+            window.liveChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: db.caregiverStats.weeks,
+                    datasets: [
+                        {
+                            label: 'สมรรถภาพสมอง (Cognitive %)',
+                            data: cognitiveData,
+                            borderColor: '#50449D',
+                            backgroundColor: 'rgba(80, 68, 157, 0.05)',
+                            borderWidth: 3,
+                            tension: 0.35,
+                            fill: true
+                        },
+                        {
+                            label: 'ความคล่องแคล่วคำพูด',
+                            data: fluencyData,
+                            borderColor: '#D9214D',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { font: { size: 9, family: 'Sarabun' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 10,
+                            max: 100,
+                            ticks: { font: { size: 8, family: 'Sarabun' } }
+                        },
+                        x: {
+                            ticks: { font: { size: 8, family: 'Sarabun' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleCognitiveAnomaly() {
+            state.anomalyMode = !state.anomalyMode;
+            playSfx(state.anomalyMode ? 329.63 : 523.25, 'triangle', 0.4);
+
+            const scoreLabel = document.getElementById('caregiver-score-label');
+            const scoreTrend = document.getElementById('caregiver-score-trend');
+            const speechLabel = document.getElementById('caregiver-speech-label');
+
+            if (state.anomalyMode) {
+                sendToast("ระบบตรวจพบสัญญาณพุทธิปัญญาถดถอยรวดเร็วผิดปกติในการวิดีโอคอลล่าสุด!", "danger", "ระดับความเสี่ยงขั้นสูงสุด");
+                if (scoreLabel) {
+                    scoreLabel.innerText = "32% (เสี่ยงสูญเสียความรู้ความจำ)";
+                    scoreLabel.className = "text-lg font-black text-pastel-coralDark animate-pulse";
+                    scoreTrend.innerHTML = `<i class="fa-solid fa-arrow-trend-down"></i> ทรุดตัวรวดเร็ว`;
+                    scoreTrend.className = "text-[9px] text-pastel-coralDark font-bold";
+                    speechLabel.innerText = "นึกศัพท์ติดอ่าง";
+                    speechLabel.className = "text-lg font-black text-pastel-coralDark";
+                }
+            } else {
+                sendToast("รีเซ็ตระบบพยากรณ์สมองกลับเข้าสู่ระดับปลอดภัยเป็นกันเองเรียบร้อยค่ะ", "success", "สภาวะปลอดภัย");
+                if (scoreLabel) {
+                    scoreLabel.innerText = "91%";
+                    scoreLabel.className = "text-lg font-black text-pastel-lavenderDark";
+                    scoreTrend.innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> เสถียรสูง`;
+                    scoreTrend.className = "text-[9px] text-emerald-500 font-bold";
+                    speechLabel.innerText = "ปกติ";
+                    speechLabel.className = "text-lg font-black text-slate-700";
+                }
+            }
+
+            initializeCognitiveChart();
+            drawWarningBanner();
+        }
+
+        function drawWarningBanner() {
+            const panel = document.getElementById('proactive-crisis-warning-panel');
+            if (!panel) return;
+
+            if (state.anomalyMode) {
+                panel.className = "bg-pastel-coral border-2 border-rose-300 p-3.5 rounded-3xl flex flex-col gap-2 shrink-0 animate-pulse";
+                panel.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <div class="w-10 h-10 rounded-full bg-white text-pastel-coralDark flex items-center justify-center text-xl shrink-0 shadow-sm"><i class="fa-solid fa-circle-exclamation text-rose-500"></i></div>
+                        <div>
+                            <h4 class="font-extrabold text-xs text-pastel-coralDark">แจ้งเตือนภาวะรู้คิดเสื่อมฉับพลันเชิงรุก</h4>
+                            <p class="text-[10px] text-slate-600 leading-relaxed mt-0.5">ยายใช้เวลานึกศัพท์ขณะวิดีโอคอลวิชาสูตรแกงเขียวหวาน ล่าช้ากว่าดัชนีชี้วัดเดิม 40% มีความเสี่ยงอัลไซเมอร์สูงขั้นต้น</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="emergencyPhoneSOS()" class="flex-grow py-2 bg-pastel-coralDark hover:bg-rose-700 text-white font-black text-[10px] rounded-lg text-center shadow-md transition-all"><i class="fa-solid fa-phone"></i> โทรด่วน 5G SOS</button>
+                        <button onclick="schedulePhysician()" class="flex-grow py-2 bg-white border border-rose-300 text-pastel-coralDark font-black text-[10px] rounded-lg text-center shadow-sm">ส่งข้อมูลประสานแพทย์ระบบประสาท</button>
+                    </div>
+                `;
+            } else {
+                panel.className = "hidden";
+            }
+        }
+
+        function emergencyPhoneSOS() {
+            playSfx(880, 'sine', 0.2);
+            sendToast("กำลังประสานงานแพทย์หน่วยฉุกเฉินและญาติผู้รับผิดชอบผ่านสายด่วน True Connect...", "success", "ประสานงานเรียบร้อย");
+        }
+
+        function schedulePhysician() {
+            playSfx(523.25, 'sine', 0.15);
+            sendToast("ระบบทำการส่งข้อมูลรายงานสมรรถภาพของยายพูนทรัพย์ไปยังโรงพยาบาลเป้าหมายแล้ว", "success", "บันทึกประวัติการแพทย์");
+        }
+
+        // STREAMING_CHUNK: Setting up Caregiver telemetry and metrics... -->
+        // VIEW: Caregiver telemetry (True IoT connection details)
+        function renderTelemetryView(container) {
+            container.innerHTML = `
+                <div class="bg-gradient-to-br from-pastel-coral to-white p-4 rounded-3xl border border-rose-200 shadow-sm text-center space-y-1.5 shrink-0">
+                    <span class="text-[10px] font-bold bg-pastel-coralDark text-white px-2.5 py-0.5 rounded-full uppercase"><i class="fa-solid fa-circle-nodes"></i> True IoT Integration</span>
+                    <h2 class="text-base font-black text-pastel-coralDark mt-1">เฝ้าระวังภัยรอบทิศทาง 24 ชม.</h2>
+                    <p class="text-[11px] text-slate-500">เชื่อมโยงเครื่องวัดอัตราเต้นหัวใจ ตรวจจับการเดินสะดุดล้มด้วยเซ็นเซอร์อัจฉริยะ</p>
+                </div>
+
+                <div class="space-y-3 shrink-0">
+                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest pl-1">สถานะสัญญาณปัจจุบัน (True Wearable Link):</h4>
+
+                    <div class="bg-white p-4 rounded-3xl border border-slate-100 space-y-3 shadow-sm text-xs">
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                            <span class="font-bold text-slate-600"><i class="fa-solid fa-heart-pulse text-rose-500"></i> อัตราเต้นหัวใจคุณยาย</span>
+                            <span class="font-black text-slate-800">76 ครั้ง/นาที (ปลอดภัยดี)</span>
+                        </div>
+                        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                            <span class="font-bold text-slate-600"><i class="fa-solid fa-stethoscope text-sky-500"></i> ความดันโลหิต</span>
+                            <span class="font-black text-slate-800">122/81 mmHg (ปกติ)</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-slate-600"><i class="fa-solid fa-shoe-prints text-amber-500"></i> กิจกรรมก้าวเดินในพื้นที่บ้าน</span>
+                            <span class="font-black text-slate-800">4,200 ก้าว (เป้าหมาย 5,000 ก้าว)</span>
+                        </div>
+                    </div>
+
+                    <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest pl-1">บันทึกประวัติการหลงลืมและนึกคิด (AI Speech Logs):</h4>
+
+                    <div class="space-y-2">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm text-xs space-y-1">
+                            <div class="flex justify-between text-[9px] text-slate-400 font-bold">
+                                <span>14 กรกฎาคม 2569</span>
+                                <span class="text-pastel-peachDark">ระดับความถี่ความทรงจำปกติ</span>
+                            </div>
+                            <p class="font-black text-slate-700">ยายมีการเว้นช่องจังหวะขณะพูดคำศัพท์กล้วยบวชชี</p>
+                            <span class="text-[9px] text-pastel-goldDark bg-pastel-gold px-2.5 py-0.5 rounded-full inline-block font-black">AI: อยู่ในเกณฑ์อ่อนล้าชั่วคราวทั่วไป แนะนำให้พักผ่อนให้เพียงพอ</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // STREAMING_CHUNK: Starting clock timer and booting app... -->
+        // System Initializers on load
+        window.onload = function() {
+            // Keep simulated system clock accurate
+            setInterval(() => {
+                const now = new Date();
+                const m = String(now.getMinutes()).padStart(2, '0');
+                const element = document.getElementById('system-time');
+                if (element) {
+                    element.innerText = `${now.getHours()}:${m} น.`;
+                }
+            }, 1000);
+
+            // Default route on opening
+            renderNavbar();
+            renderWorkspace();
+        };
+    </script>
+</body>
+</html>
