@@ -93,12 +93,16 @@
         <!-- Senior-Optimized Accessible Navbar -->
         <header class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shadow-sm z-30 shrink-0">
             <div class="flex items-center gap-2">
-                <div class="w-10 h-10 bg-pastel-lavenderDark rounded-2xl flex items-center justify-center text-white text-xl">
-                    <i class="fa-solid fa-house-chimney-heart"></i>
+                <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm" style="background: linear-gradient(135deg, #6B5CC7 0%, #50449D 100%);">
+                    <svg width="26" height="26" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 6C24 6 15 13 15 22C15 27.5 19 31.5 23 32.3V40C23 41 23.5 41.5 24 41.5C24.5 41.5 25 41 25 40V32.3C29 31.5 33 27.5 33 22C33 13 24 6 24 6Z" fill="#FFF6E9"/>
+                        <path d="M24 12C24 12 19 16.5 19 22C19 25.3 21.2 27.8 24 28.4V22C24 21.4 24.4 21 25 21C25.5 21 26 21.4 26 22V28.4C28.8 27.8 31 25.3 31 22C31 16.5 24 12 24 12Z" fill="#B9E6C9" opacity="0.85"/>
+                        <path d="M24 42C17 42 12 39.5 12 39.5C12 39.5 13.5 34 24 34C34.5 34 36 39.5 36 39.5C36 39.5 31 42 24 42Z" fill="#FFF6E9" opacity="0.9"/>
+                    </svg>
                 </div>
                 <div>
                     <h1 class="text-base font-extrabold text-slate-800 leading-none">Memory Village</h1>
-                    <span class="text-[10px] text-pastel-lavenderDark font-extrabold uppercase tracking-widest">นวัตกรรมเพื่อผู้สูงอายุ</span>
+                    <span class="text-[10px] text-pastel-lavenderDark font-extrabold uppercase tracking-widest">สวนความทรงจำเพื่อผู้สูงอายุ</span>
                 </div>
             </div>
 
@@ -159,12 +163,68 @@
 
     <!-- STREAMING_CHUNK: Initializing JavaScript Database and State... -->
     <script>
+        // Helper: build a set of sample planted trees for demo month-history purposes
+        function makeSampleGardenTrees(count, catalogIds) {
+            const arr = [];
+            for (let i = 0; i < count; i++) {
+                arr.push({ catalogId: catalogIds[i % catalogIds.length] });
+            }
+            return arr;
+        }
+
         // Highly interactive mock database for the Memory Village environment
         const db = {
-            plants: {
-                jasmine: { id: 'jasmine', name: '🌸 มะลิหอมสงบจิต', growth: 40, color: 'bg-pastel-lavender border-purple-200', text: 'ช่วยลดความวิตกกังวลและเพิ่มสมาธิ', currentStage: '🌱 เริ่มแตกใบ', targetPoints: 100 },
-                butterfly: { id: 'butterfly', name: '💜 อัญชันฟื้นฟูสมอง', growth: 20, color: 'bg-pastel-blue border-blue-200', text: 'เพิ่มการไหลเวียนของสมองซีกซ้าย', currentStage: '🌱 ต้นอ่อน', targetPoints: 150 },
-                basil: { id: 'basil', name: '🌿 กะเพราป่าผ่อนคลาย', growth: 70, color: 'bg-pastel-mint border-emerald-200', text: 'ลดฮอร์โมนความตึงเครียดของยาย', currentStage: '🌿 แตกกิ่งก้าน', targetPoints: 80 }
+            // Catalogue of tree species the elderly can choose from when planting a reward tree
+            treeCatalog: [
+                { id: 'bodhi', name: 'ต้นโพธิ์ทอง', emoji: '🌳', desc: 'ร่มเงาแห่งปัญญาและความสงบ', color: 'bg-pastel-mint border-emerald-200', textColor: 'text-pastel-mintDark' },
+                { id: 'orchidtree', name: 'ต้นชงโคสีชมพู', emoji: '🌸', desc: 'บานสะพรั่งอ่อนหวานทุกเช้า', color: 'bg-pastel-lavender border-purple-200', textColor: 'text-pastel-lavenderDark' },
+                { id: 'goldenshower', name: 'ต้นราชพฤกษ์', emoji: '🌼', desc: 'ดอกทองแห่งสิริมงคล', color: 'bg-pastel-gold border-amber-200', textColor: 'text-pastel-goldDark' },
+                { id: 'jasminetree', name: 'ต้นมะลิหอม', emoji: '🌿', desc: 'กลิ่นหอมกรุ่นยามเช้า', color: 'bg-pastel-blue border-blue-200', textColor: 'text-pastel-blueDark' },
+                { id: 'trumpettree', name: 'ต้นทองอุไร', emoji: '🌻', desc: 'เหลืองสดใสรับแสงแดด', color: 'bg-pastel-peach border-orange-200', textColor: 'text-pastel-peachDark' },
+                { id: 'teak', name: 'ต้นสักทอง', emoji: '🌲', desc: 'มั่นคงแข็งแรงดั่งครอบครัว', color: 'bg-pastel-coral border-rose-200', textColor: 'text-pastel-coralDark' }
+            ],
+            // Current month's garden progress
+            garden: {
+                monthKey: '2026-07',
+                monthLabel: 'กรกฎาคม 2569',
+                trees: [],
+                redeemed: false
+            },
+            // Archive of previous months so the elderly can look back - any month can be picked and viewed
+            gardenHistory: [
+                {
+                    monthKey: '2026-06',
+                    monthLabel: 'มิถุนายน 2569',
+                    trees: makeSampleGardenTrees(30, ['jasminetree', 'jasminetree', 'bodhi', 'orchidtree', 'goldenshower', 'trumpettree', 'teak']),
+                    redeemed: true
+                },
+                {
+                    monthKey: '2026-05',
+                    monthLabel: 'พฤษภาคม 2569',
+                    trees: makeSampleGardenTrees(30, ['goldenshower', 'goldenshower', 'trumpettree', 'bodhi', 'teak', 'orchidtree']),
+                    redeemed: true
+                },
+                {
+                    monthKey: '2026-04',
+                    monthLabel: 'เมษายน 2569',
+                    trees: makeSampleGardenTrees(21, ['bodhi', 'orchidtree', 'orchidtree', 'jasminetree', 'teak']),
+                    redeemed: false
+                },
+                {
+                    monthKey: '2026-03',
+                    monthLabel: 'มีนาคม 2569',
+                    trees: makeSampleGardenTrees(30, ['teak', 'teak', 'goldenshower', 'jasminetree', 'bodhi', 'trumpettree']),
+                    redeemed: true
+                },
+                {
+                    monthKey: '2026-02',
+                    monthLabel: 'กุมภาพันธ์ 2569',
+                    trees: makeSampleGardenTrees(12, ['orchidtree', 'trumpettree', 'bodhi']),
+                    redeemed: false
+                }
+            ],
+            wallet: {
+                truePoints: 350
             },
             quests: [
                 {
@@ -232,6 +292,84 @@
                         "กาลครั้งหนึ่งนานมาแล้ว มีกวางทองตัวหนึ่งชอบเดินเล่นใต้แสงจันทร์...",
                         "มันคอยช่วยเหลือสัตว์ป่าตัวเล็กๆ ด้วยความเมตตาเสมอ..."
                     ]
+                },
+                {
+                    id: 'q6',
+                    title: '🌿 เคล็ดลับปลูกผักสวนครัวโบราณ',
+                    desc: 'สอนวิธีเพาะกล้าและดูแลผักสวนครัวแบบภูมิปัญญาไทย',
+                    points: 100,
+                    category: 'ภูมิปัญญาเกษตร',
+                    avatar: '🌿',
+                    helperText: 'คุณยายลองเล่าเคล็ดลับปลูกผักสวนครัวที่ยายถนัดที่สุดให้หนูฟังหน่อยนะคะ',
+                    script: [
+                        "จะปลูกผักบุ้งให้งาม ต้องรดน้ำตอนเช้ากับตอนเย็นสองเวลานะหลาน...",
+                        "ดินร่วนซุยผสมปุ๋ยคอกนิดหน่อย รากจะแข็งแรงไม่เน่าง่าย..."
+                    ]
+                },
+                {
+                    id: 'q7',
+                    title: '🧘 ท่ากายบริหารเบาๆ ยามเช้า',
+                    desc: 'สอนท่ายืดเหยียดและลมหายใจแบบผู้สูงวัยที่ยายทำเป็นประจำ',
+                    points: 90,
+                    category: 'สุขภาพกายใจ',
+                    avatar: '🧘',
+                    helperText: 'ยายลองอธิบายท่ากายบริหารเบาๆ ที่ยายชอบทำตอนเช้าให้หนูฟังทีนะคะ',
+                    script: [
+                        "ตื่นเช้ามา ยายจะยืดแขนขึ้นเหนือหัวช้าๆ หายใจเข้าลึกๆ...",
+                        "แล้วค่อยๆ หมุนไหล่ทั้งสองข้าง ผ่อนคลายบ่าที่ตึงมาทั้งคืน..."
+                    ]
+                },
+                {
+                    id: 'q8',
+                    title: '🙏 บทสวดมนต์ทำสมาธิยามเช้า',
+                    desc: 'สวดบทแผ่เมตตาสั้นๆ ที่ยายสวดเป็นประจำทุกเช้า',
+                    points: 100,
+                    category: 'สุขภาพกายใจ',
+                    avatar: '🙏',
+                    helperText: 'คุณยายลองสวดบทแผ่เมตตาสั้นๆ ที่ยายสวดเป็นประจำให้หนูฟังนะคะ ใจเย็นๆ ค่อยๆ สวดได้เลย',
+                    script: [
+                        "สัพเพ สัตตา สุขิตา โหนตุ ขอสัตว์ทั้งหลายจงเป็นสุขเป็นสุขเถิด...",
+                        "อะเวรา โหนตุ ขอจงอย่ามีเวรแก่กันและกันเลย..."
+                    ]
+                },
+                {
+                    id: 'q9',
+                    title: '🎊 ประเพณีสงกรานต์บ้านเรา',
+                    desc: 'เล่าความทรงจำวันสงกรานต์และการรดน้ำดำหัวผู้ใหญ่สมัยก่อน',
+                    points: 120,
+                    category: 'ประเพณีวัฒนธรรม',
+                    avatar: '🎊',
+                    helperText: 'คุณยายลองเล่าเรื่องวันสงกรานต์สมัยยายยังเด็กให้หลานฟังหน่อยนะคะ',
+                    script: [
+                        "สมัยยายเด็กๆ วันสงกรานต์ทุกคนจะมารดน้ำดำหัวคุณยายทวดพร้อมหน้ากัน...",
+                        "มีการก่อพระเจดีย์ทรายที่วัด สนุกสนานกันทั้งหมู่บ้านเลยจ้า..."
+                    ]
+                },
+                {
+                    id: 'q10',
+                    title: '🍮 สูตรขนมไทยโบราณหอมกรุ่น',
+                    desc: 'สอนสูตรขนมไทยที่ยายทำแจกลูกหลานตอนงานบุญ',
+                    points: 110,
+                    category: 'ทำอาหารบำบัด',
+                    avatar: '🍮',
+                    helperText: 'คุณยายลองเล่าสูตรขนมไทยที่ยายทำอร่อยที่สุดให้หนูจดตามนะคะ',
+                    script: [
+                        "ขนมชั้นของยาย ต้องผสมแป้งมันกับกะทิให้เนียนก่อนนึ่งทีละชั้น...",
+                        "แต่ละชั้นต้องนึ่งพอสุกก่อนราดชั้นต่อไป สีจึงจะสวยเป็นลาย..."
+                    ]
+                },
+                {
+                    id: 'q11',
+                    title: '🔤 คำผวนและเกมภาษาไทยสนุกๆ',
+                    desc: 'เล่นคำผวนและสำนวนไทยที่ยายจำได้ขึ้นใจ',
+                    points: 90,
+                    category: 'คิดเชื่อมโยง',
+                    avatar: '🔤',
+                    helperText: 'คุณยายลองเล่นคำผวนหรือสำนวนไทยสนุกๆ ที่ยายจำได้ให้หนูฟังหน่อยค่ะ',
+                    script: [
+                        "ยายจะผวนคำว่า 'หมูแดง' ลองฟังดูนะ กลายเป็น 'แหมูดง' ฮ่าๆ...",
+                        "สำนวนที่ยายชอบคือ 'น้ำขึ้นให้รีบตัก' หมายถึงมีโอกาสต้องรีบคว้าไว้นะหลาน..."
+                    ]
                 }
             ],
             students: [
@@ -263,6 +401,14 @@
             simulatedSpeechIndex: 0,
             activeCall: null,
             anomalyMode: false,
+
+            // Tree Garden reward states
+            pendingTreeTokens: 0,   // number of trees the elderly has earned but not yet planted
+            gardenModal: null,      // null | 'pick' | 'history'
+            historySelectedMonthKey: null, // which past month is shown in the history modal
+
+            // Quests browsing
+            questCategoryFilter: 'all',
             
             // Interactive 8-Card Game States
             memoryCards: [],
@@ -387,7 +533,7 @@
                 btnC.className = "px-3 py-1 rounded-lg font-bold text-slate-600 hover:text-slate-900";
                 state.tab = 'garden';
                 helper.classList.remove('hidden');
-                updateMaliBubble("ยินดีต้อนรับกลับบ้านสวนจ้า ยายอยากรดน้ำต้นไม้หรือเล่นกิจกรรมลับสมองดีเอ่ย?");
+                updateMaliBubble("ยินดีต้อนรับกลับบ้านสวนจ้า ยายอยากดูสวนต้นไม้หรือเล่นกิจกรรมลับสมองดีเอ่ย?");
             } else {
                 btnC.className = "px-3 py-1 rounded-lg font-bold bg-pastel-lavenderDark text-white shadow-sm";
                 btnE.className = "px-3 py-1 rounded-lg font-bold text-slate-600 hover:text-slate-900";
@@ -415,7 +561,7 @@
             let tabs = [];
             if (state.role === 'elderly') {
                 tabs = [
-                    { id: 'garden', label: '🏡 สวนมะลิ', icon: 'fa-tree-city', color: 'text-pastel-mintDark' },
+                    { id: 'garden', label: '🏡 สวนต้นไม้', icon: 'fa-tree-city', color: 'text-pastel-mintDark' },
                     { id: 'quests', label: '🎙️ เล่าขาน', icon: 'fa-microphone-lines', color: 'text-pastel-lavenderDark' },
                     { id: 'match', label: '📞 สานใย', icon: 'fa-phone-volume', color: 'text-pastel-peachDark' },
                     { id: 'capsule', label: '📻 ตู้วิทยุ', icon: 'fa-box-archive', color: 'text-pastel-goldDark' },
@@ -476,114 +622,331 @@
             }
         }
 
-        // STREAMING_CHUNK: Building Garden view (3 Plants)... -->
-        // VIEW: Garden view (Highly interactive - 3 Plants can grow!)
+        // STREAMING_CHUNK: Building Garden view (Monthly Memory Tree Garden)... -->
+        // VIEW: Garden view - a growing garden of trees earned by completing quests
+        const GARDEN_CAPACITY = 30;
+        const GARDEN_REDEEM_POINTS = 100;
+        const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+        function getMonthKey(d) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        function getMonthLabel(d) {
+            return `${THAI_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+        }
+
+        // Checks the real calendar date and archives + resets the garden if a new month has begun
+        function checkMonthlyGardenReset() {
+            const now = new Date();
+            const nowKey = getMonthKey(now);
+            if (db.garden.monthKey !== nowKey) {
+                if (db.garden.trees.length > 0) {
+                    db.gardenHistory.unshift({
+                        monthKey: db.garden.monthKey,
+                        monthLabel: db.garden.monthLabel,
+                        trees: db.garden.trees,
+                        redeemed: db.garden.redeemed
+                    });
+                }
+                db.garden = { monthKey: nowKey, monthLabel: getMonthLabel(now), trees: [], redeemed: false };
+            }
+        }
+
+        // Called whenever the elderly completes a quest elsewhere in the app - grants 1 tree-planting token
+        function grantGardenToken() {
+            state.pendingTreeTokens++;
+            sendToast('ยายได้รับสิทธิ์ปลูกต้นไม้ 1 ต้นในสวนแล้วจ้า! ไปเลือกพันธุ์ไม้กันเถอะ', 'success', 'ภารกิจสำเร็จ');
+            if (state.tab === 'garden') renderGardenView(document.getElementById('app-canvas-workspace'));
+        }
+
         function renderGardenView(container) {
-            updateMaliBubble("ลานเพาะปลูกสมุนไพรความดีความทรงจำ ยายจ๋า ยายเลือกรดน้ำสมุนไพรเพื่อรับคะแนนความสุขกันได้เลยน้า");
+            checkMonthlyGardenReset();
+
+            const planted = db.garden.trees.length;
+            const isFull = planted >= GARDEN_CAPACITY;
+
+            updateMaliBubble(state.pendingTreeTokens > 0
+                ? 'ยายเก่งมากค่ะ! ยายมีสิทธิ์ปลูกต้นไม้รออยู่ ลองกดปุ่มสีทองด้านล่างเพื่อเลือกพันธุ์ไม้ได้เลยจ้า'
+                : 'สวนความทรงจำของยาย ทุกครั้งที่ยายทำภารกิจเล่าขานสำเร็จ จะได้ต้นไม้มาปลูกเพิ่มนะคะ');
 
             let html = `
                 <div class="bg-gradient-to-br from-pastel-mint to-white p-4 rounded-3xl border border-emerald-100 shadow-sm text-center shrink-0">
-                    <span class="text-[10px] font-extrabold bg-pastel-mintDark text-white px-2.5 py-0.5 rounded-full uppercase"><i class="fa-solid fa-seedling"></i> สวนบำบัดของยาย</span>
-                    <h2 class="text-base font-black text-pastel-mintDark mt-1">สวนเพาะสมุนไพรอัจฉริยะ</h2>
-                    <p class="text-[11px] text-slate-500 leading-normal">การขยับมือรดน้ำและดูลูกไม้เติบโตช่วยกระตุ้นการรับรู้ทางสมอง</p>
+                    <span class="text-[10px] font-extrabold bg-pastel-mintDark text-white px-2.5 py-0.5 rounded-full uppercase"><i class="fa-solid fa-seedling"></i> สวนความทรงจำของยาย</span>
+                    <h2 class="text-base font-black text-pastel-mintDark mt-1">🌳 สวนประจำเดือน${db.garden.monthLabel}</h2>
+                    <p class="text-[11px] text-slate-500 leading-normal">ทำภารกิจเล่าขานสำเร็จ 1 ครั้ง แลกต้นไม้ได้ 1 ต้น ครบ ${GARDEN_CAPACITY} ต้น รับ ${GARDEN_REDEEM_POINTS} True Points!</p>
                 </div>
 
-                <div class="space-y-3 shrink-0" id="plants-container-list">
-                    <!-- Rendered plants -->
+                <!-- Wallet + progress summary -->
+                <div class="flex gap-2 shrink-0">
+                    <div class="flex-1 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm text-center">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">True Points สะสม</p>
+                        <p class="text-lg font-black text-pastel-goldDark">${db.wallet.truePoints.toLocaleString()} <span class="text-[10px] font-bold text-slate-400">แต้ม</span></p>
+                    </div>
+                    <div class="flex-1 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm text-center">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">ต้นไม้ในสวนเดือนนี้</p>
+                        <p class="text-lg font-black text-pastel-mintDark">${planted} <span class="text-[10px] font-bold text-slate-400">/ ${GARDEN_CAPACITY} ต้น</span></p>
+                    </div>
                 </div>
+
+                <!-- Pending tree token notification / planting CTA -->
+                <div id="garden-token-banner" class="shrink-0"></div>
+
+                <!-- Garden grid -->
+                <div class="bg-gradient-to-b from-sky-50 to-emerald-50 p-3 rounded-3xl border border-emerald-100 shadow-sm shrink-0">
+                    <div class="grid grid-cols-5 gap-1.5" id="garden-plot-grid"></div>
+                </div>
+
+                <!-- Redeem button (appears only when garden is full) -->
+                <div id="garden-redeem-zone" class="shrink-0"></div>
+
+                <!-- History link -->
+                <button onclick="openGardenHistory()" class="shrink-0 w-full py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-extrabold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-pastel-lavenderDark"></i> ดูประวัติสวนเดือนก่อนๆ
+                </button>
+
+                <!-- Tree picker modal -->
+                <div id="tree-picker-modal" class="hidden"></div>
+
+                <!-- Garden history modal -->
+                <div id="garden-history-modal" class="hidden"></div>
             `;
 
             container.innerHTML = html;
-            const pList = document.getElementById('plants-container-list');
 
-            Object.values(db.plants).forEach(p => {
-                const div = document.createElement('div');
-                div.className = `${p.color} p-4 rounded-3xl border shadow-sm flex flex-col gap-3 transition-all duration-300`;
+            // Render the 30-slot plot grid
+            const grid = document.getElementById('garden-plot-grid');
+            for (let i = 0; i < GARDEN_CAPACITY; i++) {
+                const slot = document.createElement('div');
+                const tree = db.garden.trees[i];
+                if (tree) {
+                    const cat = db.treeCatalog.find(c => c.id === tree.catalogId) || db.treeCatalog[0];
+                    slot.className = `aspect-square ${cat.color} border rounded-xl flex items-center justify-center text-lg shadow-sm`;
+                    slot.title = cat.name;
+                    slot.innerText = cat.emoji;
+                } else {
+                    slot.className = 'aspect-square bg-white/60 border-2 border-dashed border-emerald-200 rounded-xl flex items-center justify-center text-emerald-200 text-xs';
+                    slot.innerHTML = '<i class="fa-solid fa-seedling"></i>';
+                }
+                grid.appendChild(slot);
+            }
 
-                let emoji = "🌱";
-                if (p.growth >= 100) emoji = "🌸";
-                else if (p.growth > 60) emoji = "🌿";
-                else if (p.growth > 30) emoji = "🌱";
+            // Empty-garden friendly message
+            if (planted === 0) {
+                const emptyNote = document.createElement('div');
+                emptyNote.className = 'col-span-5 text-center text-[11px] text-emerald-400 font-bold py-2';
+                emptyNote.innerText = 'สวนของยายยังโล่งอยู่เลยจ้า ไปทำภารกิจเล่าขานเพื่อรับต้นไม้ต้นแรกกันนะคะ 🌱';
+                grid.appendChild(emptyNote);
+            }
 
-                div.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <h4 class="font-black text-xs md:text-sm text-slate-800">${p.name}</h4>
-                        <span class="text-[10px] bg-white font-black px-2 py-0.5 rounded-full text-slate-600" id="growth-label-${p.id}">เติบโต ${p.growth}% (${p.currentStage})</span>
-                    </div>
+            // Pending token banner / plant CTA
+            const banner = document.getElementById('garden-token-banner');
+            if (state.pendingTreeTokens > 0 && !isFull) {
+                banner.innerHTML = `
+                    <button onclick="openTreePicker()" class="w-full p-4 bg-gradient-to-r from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 rounded-3xl shadow-lg flex items-center gap-3 transition-all pulse-accent">
+                        <span class="text-3xl">🎁</span>
+                        <span class="flex-grow text-left">
+                            <p class="text-xs font-black text-amber-950">ยายได้รับสิทธิ์ปลูกต้นไม้ ${state.pendingTreeTokens} ต้น!</p>
+                            <p class="text-[10px] font-bold text-amber-900">แตะตรงนี้เพื่อเลือกพันธุ์ไม้ที่อยากปลูก</p>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-amber-900"></i>
+                    </button>
+                `;
+            } else {
+                banner.innerHTML = '';
+            }
 
-                    <div class="flex items-center gap-3">
-                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-inner relative shrink-0" id="plant-avatar-${p.id}">
-                            ${emoji}
-                            ${p.growth >= 100 ? '<span class="absolute -top-1 -right-1 text-sm">✨</span>' : ''}
-                        </div>
-                        <div class="flex-grow space-y-1">
-                            <p class="text-[11px] font-medium text-slate-600">${p.text}</p>
-                            <!-- Progress Bar -->
-                            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
-                                <div id="progress-bar-${p.id}" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: ${p.growth}%"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <button onclick="waterPlant('${p.id}')" class="flex-grow py-2 bg-white hover:bg-emerald-50 text-pastel-mintDark border border-emerald-300 font-extrabold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-1">
-                            💧 รดน้ำ <i class="fa-solid fa-droplet text-blue-400"></i>
-                        </button>
+            // Redeem zone
+            const redeemZone = document.getElementById('garden-redeem-zone');
+            if (isFull && !db.garden.redeemed) {
+                redeemZone.innerHTML = `
+                    <button onclick="redeemGardenPoints()" class="w-full py-3.5 bg-gradient-to-r from-pastel-mintDark to-emerald-600 hover:opacity-90 text-white font-black text-sm rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2">
+                        🎉 สวนเต็มแล้ว! กดรับ ${GARDEN_REDEEM_POINTS} True Points
+                    </button>
+                `;
+            } else if (isFull && db.garden.redeemed) {
+                redeemZone.innerHTML = `
+                    <div class="w-full py-3 bg-pastel-mint/60 text-pastel-mintDark font-bold text-xs rounded-2xl text-center border border-emerald-100">
+                        <i class="fa-solid fa-circle-check"></i> ยายรับ ${GARDEN_REDEEM_POINTS} True Points ของสวนเดือนนี้เรียบร้อยแล้วจ้า
                     </div>
                 `;
-                pList.appendChild(div);
+            } else {
+                redeemZone.innerHTML = '';
+            }
+        }
+
+        // Opens the tree-species picker so the elderly can choose what to plant
+        function openTreePicker() {
+            playSfx(659.25, 'sine', 0.15);
+            const modal = document.getElementById('tree-picker-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-3';
+            modal.innerHTML = `
+                <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[80vh] overflow-y-auto app-scrollbar">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-slate-800">🌱 เลือกพันธุ์ไม้ที่อยากปลูก</h3>
+                        <button onclick="closeTreePicker()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2" id="tree-picker-grid"></div>
+                </div>
+            `;
+            const grid = document.getElementById('tree-picker-grid');
+            db.treeCatalog.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.onclick = () => plantTree(cat.id);
+                btn.className = `${cat.color} border rounded-2xl p-3 flex flex-col items-center gap-1 text-center shadow-sm hover:scale-[1.03] transition-all`;
+                btn.innerHTML = `
+                    <span class="text-3xl">${cat.emoji}</span>
+                    <span class="text-[11px] font-black ${cat.textColor}">${cat.name}</span>
+                    <span class="text-[9px] text-slate-500 leading-tight">${cat.desc}</span>
+                `;
+                grid.appendChild(btn);
             });
         }
 
-        function waterPlant(id) {
-            const p = db.plants[id];
-            if (!p) return;
+        function closeTreePicker() {
+            const modal = document.getElementById('tree-picker-modal');
+            if (modal) modal.classList.add('hidden');
+        }
 
-            if (p.growth >= 100) {
-                sendToast(`ต้น ${p.name} เติบโตสมบูรณ์และได้รับ 100 TruePoints แล้วจ้า!`, 'success', 'สวนพฤกษาบานแล้ว');
+        // Plants the chosen tree species into this month's garden
+        function plantTree(catalogId) {
+            if (state.pendingTreeTokens <= 0) return;
+            if (db.garden.trees.length >= GARDEN_CAPACITY) {
+                closeTreePicker();
                 return;
             }
 
-            // Play nice upward melody on water
+            const cat = db.treeCatalog.find(c => c.id === catalogId);
+            db.garden.trees.push({ catalogId, plantedAt: new Date().toISOString() });
+            state.pendingTreeTokens--;
+
             playSfx(523.25, 'sine', 0.1);
             setTimeout(() => playSfx(659.25, 'sine', 0.1), 80);
             setTimeout(() => playSfx(783.99, 'sine', 0.15), 160);
 
-            p.growth += 20;
-            if (p.growth > 100) p.growth = 100;
+            closeTreePicker();
+            sendToast(`ยายปลูก ${cat.name} ในสวนเรียบร้อยแล้วจ้า!`, 'success', 'ปลูกต้นไม้สำเร็จ');
+            updateMaliBubble(`เก่งมากค่ะคุณยาย! ${cat.name} ถูกปลูกลงสวนแล้ว อีก ${GARDEN_CAPACITY - db.garden.trees.length} ต้นจะครบสวนแล้วนะคะ`);
+            renderGardenView(document.getElementById('app-canvas-workspace'));
+        }
 
-            if (p.growth >= 100) {
-                p.currentStage = '🌸 บานสะพรั่ง';
-            } else if (p.growth > 60) {
-                p.currentStage = '🌿 แตกกิ่งก้านใบ';
-            } else {
-                p.currentStage = '🌱 เริ่มเติบโต';
-            }
+        // Redeems the 100 True Points reward once the garden of 30 trees is complete
+        function redeemGardenPoints() {
+            if (db.garden.trees.length < GARDEN_CAPACITY || db.garden.redeemed) return;
+            db.garden.redeemed = true;
+            db.wallet.truePoints += GARDEN_REDEEM_POINTS;
+            playSfx(880, 'sine', 0.15);
+            setTimeout(() => playSfx(1046.5, 'sine', 0.2), 100);
+            sendToast(`ยายได้รับ ${GARDEN_REDEEM_POINTS} True Points จากสวนเต็มแล้วจ้า!`, 'success', 'แลกแต้มสำเร็จ');
+            updateMaliBubble('ยินดีด้วยค่ะคุณยาย! สวนเดือนนี้เต็มสมบูรณ์แล้ว True Points ถูกเติมเข้าบัญชีเรียบร้อยจ้า');
+            renderGardenView(document.getElementById('app-canvas-workspace'));
+        }
 
-            // Sync with UI elements
-            const pBar = document.getElementById(`progress-bar-${id}`);
-            const pLbl = document.getElementById(`growth-label-${id}`);
-            const pAvt = document.getElementById(`plant-avatar-${id}`);
+        // Shows the archive of previous months' gardens
+        // Shows the archive of previous months' gardens - lets the elderly pick ANY past month to view
+        function openGardenHistory() {
+            playSfx(440, 'sine', 0.1);
+            const modal = document.getElementById('garden-history-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.className = 'fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-3';
 
-            if (pBar) pBar.style.width = `${p.growth}%`;
-            if (pLbl) pLbl.innerText = `เติบโต ${p.growth}% (${p.currentStage})`;
-            
-            if (pAvt) {
-                let emo = "🌱";
-                if (p.growth >= 100) emo = "🌸";
-                else if (p.growth > 60) emo = "🌿";
-                pAvt.innerHTML = `${emo} ${p.growth >= 100 ? '<span class="absolute -top-1 -right-1 text-sm">✨</span>' : ''}`;
-            }
+            modal.innerHTML = `
+                <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto app-scrollbar">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-slate-800"><i class="fa-solid fa-clock-rotate-left text-pastel-lavenderDark"></i> ประวัติสวนเดือนก่อนๆ</h3>
+                        <button onclick="closeGardenHistory()" class="w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    ${db.gardenHistory.length === 0
+                        ? `<p class="text-[11px] text-slate-400 text-center py-6 font-bold">ยังไม่มีประวัติสวนเดือนก่อนๆ ค่ะ</p>`
+                        : `
+                        <p class="text-[10px] text-slate-400 font-bold pl-0.5">เลือกเดือนที่อยากย้อนดูได้เลยจ้า:</p>
+                        <div class="flex gap-1.5 overflow-x-auto pb-1 app-scrollbar" id="history-month-chips"></div>
+                        <div id="history-month-detail"></div>
+                        `}
+                </div>
+            `;
 
-            if (p.growth >= 100) {
-                updateMaliBubble(`ยอดเยี่ยมเหลือเกินค่ะคุณยาย! ต้น ${p.name} เบ่งบานสะพรั่งแล้ว ได้รับเหรียญรางวัลพิเศษค่ะ!`);
+            if (db.gardenHistory.length > 0) {
+                state.historySelectedMonthKey = db.gardenHistory[0].monthKey;
+                renderHistoryMonthChips();
+                renderHistoryMonthDetail();
             }
         }
+
+        // Renders the horizontal row of month chips so any month can be tapped
+        function renderHistoryMonthChips() {
+            const wrap = document.getElementById('history-month-chips');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+            db.gardenHistory.forEach(month => {
+                const chip = document.createElement('button');
+                const active = month.monthKey === state.historySelectedMonthKey;
+                chip.onclick = () => {
+                    state.historySelectedMonthKey = month.monthKey;
+                    playSfx(440, 'sine', 0.06);
+                    renderHistoryMonthChips();
+                    renderHistoryMonthDetail();
+                };
+                chip.className = `shrink-0 px-3 py-1.5 rounded-full text-[10px] font-black border transition-all ${active ? 'bg-pastel-lavenderDark text-white border-pastel-lavenderDark' : 'bg-white text-slate-500 border-slate-200 hover:border-pastel-lavenderDark'}`;
+                chip.innerText = month.monthLabel;
+                wrap.appendChild(chip);
+            });
+        }
+
+        // Renders the detail card (full grid + fun-fact) for whichever month is currently selected
+        function renderHistoryMonthDetail() {
+            const detail = document.getElementById('history-month-detail');
+            if (!detail) return;
+            const month = db.gardenHistory.find(m => m.monthKey === state.historySelectedMonthKey);
+            if (!month) { detail.innerHTML = ''; return; }
+
+            // Work out which species was planted the most, for a small fun-fact line
+            const counts = {};
+            month.trees.forEach(t => { counts[t.catalogId] = (counts[t.catalogId] || 0) + 1; });
+            let topId = null, topCount = 0;
+            Object.entries(counts).forEach(([id, c]) => { if (c > topCount) { topCount = c; topId = id; } });
+            const topCat = db.treeCatalog.find(c => c.id === topId);
+
+            let statusLabel = 'ยังไม่ครบ 30 ต้น';
+            let statusClass = 'bg-slate-200 text-slate-500';
+            if (month.redeemed) { statusLabel = 'รับ 100 True Points แล้ว'; statusClass = 'bg-pastel-mint text-pastel-mintDark'; }
+            else if (month.trees.length >= GARDEN_CAPACITY) { statusLabel = 'ครบสวนแล้ว รอรับแต้ม'; statusClass = 'bg-pastel-gold text-pastel-goldDark'; }
+
+            const gridCells = [];
+            for (let i = 0; i < GARDEN_CAPACITY; i++) {
+                const t = month.trees[i];
+                if (t) {
+                    const cat = db.treeCatalog.find(c => c.id === t.catalogId) || db.treeCatalog[0];
+                    gridCells.push(`<div class="aspect-square ${cat.color} border rounded-lg flex items-center justify-center text-sm shadow-sm" title="${cat.name}">${cat.emoji}</div>`);
+                } else {
+                    gridCells.push(`<div class="aspect-square bg-white border-2 border-dashed border-slate-200 rounded-lg"></div>`);
+                }
+            }
+
+            detail.innerHTML = `
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-black text-slate-700">🗓️ ${month.monthLabel}</h4>
+                        <span class="text-[9px] font-black px-2 py-0.5 rounded-full ${statusClass}">${month.trees.length}/${GARDEN_CAPACITY} ต้น · ${statusLabel}</span>
+                    </div>
+                    <div class="grid grid-cols-6 gap-1">${gridCells.join('')}</div>
+                    ${topCat ? `<p class="text-[10px] text-slate-500 font-bold"><i class="fa-solid fa-award text-amber-400"></i> ปลูกเยอะสุดเดือนนี้: ${topCat.emoji} ${topCat.name} (${topCount} ต้น)</p>` : ''}
+                </div>
+            `;
+        }
+
+        function closeGardenHistory() {
+            const modal = document.getElementById('garden-history-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
 
         // STREAMING_CHUNK: Building Memory Game with 8 Cards... -->
         // VIEW: Quests tab - Now containing Memory Game (8-Card) AND Quests Lists
         function renderQuestsView(container) {
-            updateMaliBubble("ยายคนเก่ง ลองฝึกสมองด้วยเกมจับคู่ผลไม้ หรือเล่าเรื่องในอดีตให้หลานๆ ฟังผ่านระบบบันทึกเสียงนะจ๊ะ");
+            updateMaliBubble("ยายคนเก่ง ลองฝึกสมองด้วยเกมจับคู่ผลไม้ หรือเลือกภารกิจเล่าขานที่ยายชอบเป็นพิเศษได้เลยจ้า มีกิจกรรมให้เลือกหลากหลายเลยนะคะ");
 
             container.innerHTML = `
                 <!-- Memory Mini Game Section -->
@@ -608,15 +971,55 @@
 
                 <!-- Quest selection layout -->
                 <div class="space-y-2 shrink-0" id="elderly-quests-card-list">
-                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pl-1"><i class="fa-solid fa-microphone-lines"></i> ภารกิจเล่าขานความหวัง</h3>
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest pl-1"><i class="fa-solid fa-microphone-lines"></i> ภารกิจเล่าขานความหวัง (${db.quests.length} กิจกรรม)</h3>
+                    <div class="flex gap-1.5 overflow-x-auto pb-1 app-scrollbar" id="quest-category-chips"></div>
                     <div class="space-y-2.5" id="quests-render-zone"></div>
                 </div>
             `;
 
             start8CardGame();
+            renderQuestCategoryChips();
+            renderQuestsList();
+        }
 
+        // Renders the "ทั้งหมด" + unique-category filter chips above the quest list
+        function renderQuestCategoryChips() {
+            const wrap = document.getElementById('quest-category-chips');
+            if (!wrap) return;
+            wrap.innerHTML = '';
+
+            const categories = ['all', ...new Set(db.quests.map(q => q.category))];
+            categories.forEach(cat => {
+                const chip = document.createElement('button');
+                const active = state.questCategoryFilter === cat;
+                chip.onclick = () => {
+                    state.questCategoryFilter = cat;
+                    playSfx(440, 'sine', 0.06);
+                    renderQuestCategoryChips();
+                    renderQuestsList();
+                };
+                chip.className = `shrink-0 px-3 py-1.5 rounded-full text-[10px] font-black border transition-all ${active ? 'bg-pastel-lavenderDark text-white border-pastel-lavenderDark' : 'bg-white text-slate-500 border-slate-200 hover:border-pastel-lavenderDark'}`;
+                chip.innerText = cat === 'all' ? '🗂️ ทั้งหมด' : cat;
+                wrap.appendChild(chip);
+            });
+        }
+
+        // Renders the quest cards, filtered by the currently selected category
+        function renderQuestsList() {
             const zone = document.getElementById('quests-render-zone');
-            db.quests.forEach(q => {
+            if (!zone) return;
+            zone.innerHTML = '';
+
+            const filtered = state.questCategoryFilter === 'all'
+                ? db.quests
+                : db.quests.filter(q => q.category === state.questCategoryFilter);
+
+            if (filtered.length === 0) {
+                zone.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-6 font-bold">ยังไม่มีกิจกรรมในหมวดนี้ค่ะ</p>`;
+                return;
+            }
+
+            filtered.forEach(q => {
                 const btn = document.createElement('button');
                 btn.onclick = () => openAudioSandbox(q.id);
                 btn.className = "w-full text-left bg-white p-4 rounded-3xl border border-slate-100 shadow-sm hover:border-pastel-lavenderDark transition-all flex items-center justify-between gap-3";
@@ -857,6 +1260,9 @@
                     playing: false
                 };
                 db.capsules.unshift(newCap);
+
+                // Reward: completing a quest earns 1 tree-planting token for the Memory Garden
+                grantGardenToken();
 
                 setTimeout(() => {
                     renderWorkspace();
